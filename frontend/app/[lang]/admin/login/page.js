@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useLocale } from 'next-intl';
 import { Lock, User, Eye, EyeOff, Loader2 } from 'lucide-react';
 
-const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
 export default function AdminLogin() {
   const [form, setForm] = useState({ username: '', password: '' });
@@ -24,12 +24,34 @@ export default function AdminLogin() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form)
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || 'خطا در ورود');
+
+      let data = {};
+      try {
+        data = await res.json();
+      } catch {
+        // پاسخ JSON نبود (مثلاً صفحه‌ی 404 یا 500 خام برگشته)
+      }
+
+      if (!res.ok) {
+        const err = new Error(data.message || `خطا (کد ${res.status})`);
+        err.status = res.status;
+        throw err;
+      }
+
       localStorage.setItem('adminToken', data.token);
       router.push(`/${locale}/admin/dashboard`);
     } catch (err) {
-      setError('نام کاربری یا رمز عبور اشتباه است');
+      // eslint-disable-next-line no-console
+      console.error('[AdminLogin] login error:', err);
+      if (err.status === 401 || err.status === 403) {
+        setError('نام کاربری یا رمز عبور اشتباه است');
+      } else if (err.status === 404) {
+        setError('مسیر ورود در سرور پیدا نشد (خطای پیکربندی API). لطفاً با پشتیبانی فنی هماهنگ کنید.');
+      } else if (err.status) {
+        setError(`خطای سرور (کد ${err.status}). دوباره تلاش کنید.`);
+      } else {
+        setError('اتصال به سرور برقرار نشد. اتصال اینترنت یا در دسترس بودن سرور را بررسی کنید.');
+      }
     }
     setLoading(false);
   };
@@ -54,7 +76,7 @@ export default function AdminLogin() {
               <input
                 type="text"
                 value={form.username}
-                onChange={e => setForm(p => ({ ...p, username: e.target.value }))}
+                onChange={(e) => setForm((p) => ({ ...p, username: e.target.value }))}
                 className="w-full pr-10 pl-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"
                 placeholder="نام کاربری"
                 required
@@ -65,13 +87,13 @@ export default function AdminLogin() {
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">رمز عبور</label>
             <div className="relative">
-              <button type="button" onClick={() => setShowPass(p => !p)} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+              <button type="button" onClick={() => setShowPass((p) => !p)} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
                 {showPass ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
               <input
                 type={showPass ? 'text' : 'password'}
                 value={form.password}
-                onChange={e => setForm(p => ({ ...p, password: e.target.value }))}
+                onChange={(e) => setForm((p) => ({ ...p, password: e.target.value }))}
                 className="w-full pr-4 pl-10 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"
                 placeholder="••••••••"
                 required

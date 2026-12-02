@@ -35,28 +35,45 @@ export default function ProjectForm({ projectId }) {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const [notFound, setNotFound] = useState(false);
+  // notFoundReason: null | 'notfound' | 'auth' | 'server'
+  const [notFoundReason, setNotFoundReason] = useState(null);
   const [uploadingMain, setUploadingMain] = useState(false);
 
   const isEdit = !!projectId;
 
   useEffect(() => {
     if (!isEdit) return;
+
+    if (!token) {
+      // No admin token at all -> definitely an auth problem, not a missing project
+      setNotFoundReason('auth');
+      setError('نشست ادمین پیدا نشد. لطفاً دوباره وارد پنل مدیریت شوید.');
+      return;
+    }
+
     setLoading(true);
-    setNotFound(false);
+    setNotFoundReason(null);
+    setError('');
+
     fetch(`${API}/api/projects/${projectId}`, {
       headers: { Authorization: `Bearer ${token}` }
     })
-      .then(async r => {
+      .then(async (r) => {
         if (!r.ok) {
-          const d = await r.json().catch(() => ({}));
-          throw new Error(d.message || `خطا ${r.status}`);
+          const body = await r.json().catch(() => ({}));
+          const err = new Error(body.message || `درخواست با خطا مواجه شد (کد ${r.status})`);
+          err.status = r.status;
+          throw err;
         }
         return r.json();
       })
-      .then(data => {
+      .then((data) => {
         const p = data.data || data;
-        if (!p || !p._id) { setNotFound(true); return; }
+        if (!p || !p._id) {
+          setNotFoundReason('notfound');
+          setError('پاسخ سرور معتبر بود ولی داده‌ی پروژه در آن وجود نداشت.');
+          return;
+        }
         setForm({
           title: p.title || '',
           slug: p.slug || '',
@@ -73,11 +90,27 @@ export default function ProjectForm({ projectId }) {
           phases: p.phases || []
         });
       })
-      .catch((err) => { setError(err.message || 'خطا در بارگذاری پروژه'); setNotFound(true); })
+      .catch((err) => {
+        // eslint-disable-next-line no-console
+        console.error('[ProjectForm] load error:', err);
+        if (err.status === 404) {
+          setNotFoundReason('notfound');
+          setError('این پروژه در پایگاه‌داده پیدا نشد (ممکن است حذف شده باشد).');
+        } else if (err.status === 401 || err.status === 403) {
+          setNotFoundReason('auth');
+          setError('نشست ادمین منقضی شده یا دسترسی کافی نیست. لطفاً دوباره وارد شوید.');
+        } else if (err.status) {
+          setNotFoundReason('server');
+          setError(err.message || `خطای سرور (کد ${err.status})`);
+        } else {
+          setNotFoundReason('server');
+          setError('اتصال به سرور برقرار نشد. بک‌اند را بررسی کنید (آدرس API، CORS، یا در دسترس نبودن سرور).');
+        }
+      })
       .finally(() => setLoading(false));
-  }, [projectId]);
+  }, [projectId, token]);
 
-  const set = (key, value) => setForm(p => ({ ...p, [key]: value }));
+  const set = (key, value) => setForm((p) => ({ ...p, [key]: value }));
 
   const handleTitleChange = (e) => {
     const title = e.target.value;
@@ -105,9 +138,9 @@ export default function ProjectForm({ projectId }) {
     setUploadingMain(false);
   };
 
-  const addPhase = () => setForm(p => ({ ...p, phases: [...p.phases, { ...EMPTY_PHASE }] }));
-  const removePhase = (i) => setForm(p => ({ ...p, phases: p.phases.filter((_, idx) => idx !== i) }));
-  const setPhase = (i, key, value) => setForm(p => {
+  const addPhase = () => setForm((p) => ({ ...p, phases: [...p.phases, { ...EMPTY_PHASE }] }));
+  const removePhase = (i) => setForm((p) => ({ ...p, phases: p.phases.filter((_, idx) => idx !== i) }));
+  const setPhase = (i, key, value) => setForm((p) => {
     const phases = [...p.phases];
     phases[i] = { ...phases[i], [key]: value };
     return { ...p, phases };
@@ -133,7 +166,7 @@ export default function ProjectForm({ projectId }) {
         width: result?.medium?.width,
         height: result?.medium?.height
       };
-      setForm(p => {
+      setForm((p) => {
         const phases = [...p.phases];
         phases[phaseIndex] = { ...phases[phaseIndex], images: [...(phases[phaseIndex].images || []), newImg] };
         return { ...p, phases };
@@ -142,7 +175,7 @@ export default function ProjectForm({ projectId }) {
   };
 
   const removePhaseImage = (phaseIndex, imgIndex) => {
-    setForm(p => {
+    setForm((p) => {
       const phases = [...p.phases];
       phases[phaseIndex] = { ...phases[phaseIndex], images: phases[phaseIndex].images.filter((_, i) => i !== imgIndex) };
       return { ...p, phases };
@@ -162,8 +195,8 @@ export default function ProjectForm({ projectId }) {
         body: JSON.stringify(form)
       });
       if (!res.ok) {
-        const d = await res.json();
-        throw new Error(d.message || 'خطا در ذخیره');
+        const d = await res.json().catch(() => ({}));
+        throw new Error(d.message || `خطا در ذخیره (کد ${res.status})`);
       }
       router.push(`/${locale}/admin/projects`);
     } catch (err) {
@@ -174,16 +207,29 @@ export default function ProjectForm({ projectId }) {
 
   if (loading) return <AdminLayout><div className="text-center py-20 text-gray-400">در حال بارگذاری...</div></AdminLayout>;
 
-  if (notFound) {
+  if (notFoundReason) {
+    const titleMap = {
+      notfound: 'پروژه یافت نشد',
+      auth: 'دسترسی برقرار نیست',
+      server: 'ارتباط با سرور برقرار نشد'
+    };
     return (
       <AdminLayout>
         <div className="text-center py-20">
-          <p className="text-gray-500 mb-2">پروژه یافت نشد</p>
-          {error && <p className="text-red-500 text-sm">{error}</p>}
-          <button onClick={() => router.push(`/${locale}/admin/projects`)}
-            className="mt-4 px-4 py-2 bg-primary text-white rounded-lg">
-            بازگشت به لیست پروژه‌ها
-          </button>
+          <p className="text-gray-700 dark:text-gray-200 font-bold mb-2">{titleMap[notFoundReason]}</p>
+          {error && <p className="text-red-500 text-sm max-w-md mx-auto">{error}</p>}
+          <div className="flex items-center justify-center gap-3 mt-4">
+            {notFoundReason === 'auth' && (
+              <button onClick={() => router.push(`/${locale}/admin/login`)}
+                className="px-4 py-2 bg-primary text-white rounded-lg">
+                ورود مجدد
+              </button>
+            )}
+            <button onClick={() => router.push(`/${locale}/admin/projects`)}
+              className="px-4 py-2 bg-gray-200 dark:bg-gray-700 dark:text-white rounded-lg">
+              بازگشت به لیست پروژه‌ها
+            </button>
+          </div>
         </div>
       </AdminLayout>
     );
@@ -239,7 +285,7 @@ export default function ProjectForm({ projectId }) {
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Slug (URL)</label>
                 <input
-                  type="text" value={form.slug} onChange={e => set('slug', e.target.value)}
+                  type="text" value={form.slug} onChange={(e) => set('slug', e.target.value)}
                   className="w-full px-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary font-mono text-sm"
                   placeholder="villa-lavasan"
                   dir="ltr"
@@ -249,7 +295,7 @@ export default function ProjectForm({ projectId }) {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">نوع ملک</label>
-                  <select value={form.propertyType} onChange={e => set('propertyType', e.target.value)}
+                  <select value={form.propertyType} onChange={(e) => set('propertyType', e.target.value)}
                     className="w-full px-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary">
                     <option value="villa">ویلا</option>
                     <option value="apartment">آپارتمان</option>
@@ -257,7 +303,7 @@ export default function ProjectForm({ projectId }) {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">وضعیت ساخت</label>
-                  <select value={form.status} onChange={e => set('status', e.target.value)}
+                  <select value={form.status} onChange={(e) => set('status', e.target.value)}
                     className="w-full px-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary">
                     <option value="foundation">فونداسیون</option>
                     <option value="skeleton">اسکلت</option>
@@ -270,7 +316,7 @@ export default function ProjectForm({ projectId }) {
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">موقعیت</label>
                 <input
-                  type="text" value={form.location} onChange={e => set('location', e.target.value)}
+                  type="text" value={form.location} onChange={(e) => set('location', e.target.value)}
                   className="w-full px-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"
                   placeholder="تهران، الهیه"
                 />
@@ -278,14 +324,14 @@ export default function ProjectForm({ projectId }) {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">خلاصه</label>
-                <textarea rows={2} value={form.summary} onChange={e => set('summary', e.target.value)}
+                <textarea rows={2} value={form.summary} onChange={(e) => set('summary', e.target.value)}
                   className="w-full px-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary resize-none"
                   placeholder="خلاصه کوتاه پروژه..." />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">توضیحات کامل</label>
-                <textarea rows={5} value={form.description} onChange={e => set('description', e.target.value)}
+                <textarea rows={5} value={form.description} onChange={(e) => set('description', e.target.value)}
                   className="w-full px-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary resize-none"
                   placeholder="توضیحات کامل پروژه..." />
               </div>
@@ -316,17 +362,17 @@ export default function ProjectForm({ projectId }) {
                     </div>
 
                     <div className="space-y-3">
-                      <input type="text" value={phase.title} onChange={e => setPhase(i, 'title', e.target.value)}
+                      <input type="text" value={phase.title} onChange={(e) => setPhase(i, 'title', e.target.value)}
                         placeholder="عنوان مرحله (مثلاً: فونداسیون)"
                         className="w-full px-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary" />
 
-                      <textarea rows={2} value={phase.description} onChange={e => setPhase(i, 'description', e.target.value)}
+                      <textarea rows={2} value={phase.description} onChange={(e) => setPhase(i, 'description', e.target.value)}
                         placeholder="توضیحات این مرحله..."
                         className="w-full px-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary resize-none" />
 
                       <div className="flex items-center gap-2">
                         <Calendar size={16} className="text-gray-400" />
-                        <input type="date" value={phase.date?.slice(0, 10) || ''} onChange={e => setPhase(i, 'date', e.target.value)}
+                        <input type="date" value={phase.date?.slice(0, 10) || ''} onChange={(e) => setPhase(i, 'date', e.target.value)}
                           className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary text-sm" />
                       </div>
 
@@ -345,7 +391,7 @@ export default function ProjectForm({ projectId }) {
                             <ImageIcon size={18} className="text-gray-400" />
                             <span className="text-xs text-gray-400 mt-1">آپلود</span>
                             <input type="file" accept="image/*" className="hidden"
-                              onChange={e => e.target.files[0] && uploadPhaseImage(i, e.target.files[0])} />
+                              onChange={(e) => e.target.files[0] && uploadPhaseImage(i, e.target.files[0])} />
                           </label>
                         </div>
                       </div>
@@ -377,7 +423,7 @@ export default function ProjectForm({ projectId }) {
                     </span>
                   )}
                   <input type="file" accept="image/*" className="hidden"
-                    onChange={e => e.target.files[0] && uploadMainImage(e.target.files[0])} />
+                    onChange={(e) => e.target.files[0] && uploadMainImage(e.target.files[0])} />
                 </label>
               )}
             </div>
@@ -387,7 +433,7 @@ export default function ProjectForm({ projectId }) {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Meta Title</label>
-                <input type="text" value={form.metaTitle} onChange={e => set('metaTitle', e.target.value)}
+                <input type="text" value={form.metaTitle} onChange={(e) => set('metaTitle', e.target.value)}
                   className="w-full px-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary text-sm"
                   placeholder="عنوان برای گوگل" />
               </div>
@@ -399,7 +445,7 @@ export default function ProjectForm({ projectId }) {
                     {form.metaDescription.length}/160
                   </span>
                 </label>
-                <textarea rows={3} value={form.metaDescription} onChange={e => set('metaDescription', e.target.value)}
+                <textarea rows={3} value={form.metaDescription} onChange={(e) => set('metaDescription', e.target.value)}
                   className="w-full px-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary resize-none text-sm"
                   placeholder="توضیح کوتاه برای گوگل (حداکثر ۱۶۰ کاراکتر)" />
               </div>
