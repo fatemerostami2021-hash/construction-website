@@ -45,7 +45,7 @@ export default async function ProjectDetailPage({ params: { lang, slug } }) {
       {/* Header */}
       <header className="mb-12">
         <div className="flex flex-wrap gap-3 mb-4">
-          <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">{statusLabels[project.status]}</span>
+          <span className="px-3 py-1 bg-gold-400/20 text-gold-600 rounded-full text-sm">{statusLabels[project.status]}</span>
           <span className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm flex items-center gap-1">
             <MapPin size={14} /> {project.location}
           </span>
@@ -64,13 +64,13 @@ export default async function ProjectDetailPage({ params: { lang, slug } }) {
       {/* Timeline Phases */}
       <section className="mb-16">
         <h2 className="text-2xl font-bold mb-8 dark:text-white">مراحل ساخت</h2>
-        <div className="relative border-r-2 border-blue-200 dark:border-blue-800 pr-8 space-y-8">
+        <div className="relative border-r-2 border-gold-400/40 dark:border-gold-500/30 pr-8 space-y-8">
           {project.phases?.map((phase, index) => (
             <div key={index} className="relative" itemScope itemType="https://schema.org/CreativeWork">
-              <div className="absolute -right-[41px] w-5 h-5 bg-blue-600 rounded-full border-4 border-white dark:border-gray-900"></div>
+              <div className="absolute -right-[41px] w-5 h-5 bg-gold-500 rounded-full border-4 border-white dark:border-navy"></div>
               <div className="card dark:bg-gray-800">
                 <div className="flex items-center gap-3 mb-3">
-                  <Calendar size={18} className="text-blue-600" />
+                  <Calendar size={18} className="text-gold-500" />
                   <span className="text-sm text-gray-500">{phase.date ? new Date(phase.date).toLocaleDateString('fa-IR') : ''}</span>
                 </div>
                 <h3 className="text-xl font-bold mb-2 dark:text-white" itemProp="name">{phase.title}</h3>

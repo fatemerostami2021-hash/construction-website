@@ -63,7 +63,7 @@ export default async function BlogPage({ params: { lang }, searchParams }) {
                   {a.featuredImage ? (<Image src={a.featuredImage} alt={a.title} fill className="object-cover group-hover:scale-105 transition-transform duration-500" />) : (<div className="w-full h-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center"><FileText size={40} className="text-gray-400" /></div>)}
                 </div>
                 <div className="flex items-center gap-3 text-xs text-gray-500 dark:text-gray-400 mb-3">
-                  {a.category && <span className="px-2 py-1 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded">{a.category}</span>}
+                  {a.category && <span className="px-2 py-1 bg-gold-400/10 dark:bg-gold-500/20 text-gold-600 dark:text-gold-300 rounded">{a.category}</span>}
                   <span className="flex items-center gap-1"><Calendar size={12} />{new Date(a.createdAt).toLocaleDateString('fa-IR')}</span>
                 </div>
                 <h3 className="text-lg font-bold mb-2 dark:text-white group-hover:text-primary transition line-clamp-2">{a.title}</h3>

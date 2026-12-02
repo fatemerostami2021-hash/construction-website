@@ -3,99 +3,83 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
 import { Phone, Mail, MapPin, Instagram, Send, Linkedin } from 'lucide-react';
+import { CONTACT } from '@/lib/contact';
 
-export default function Footer({ lang }) {
+/** فوتر فشرده: روی موبایل و تبلت حدود یک‌سوم ارتفاع قبلی. */
+export default function Footer() {
   const locale = useLocale();
   const t = useTranslations('Footer');
   const n = useTranslations('Nav');
 
+  const links = [
+    { href: `/${locale}`, label: n('home') },
+    { href: `/${locale}/about`, label: n('about') },
+    { href: `/${locale}/projects`, label: n('projects') },
+    { href: `/${locale}/blog`, label: n('blog') },
+    { href: `/${locale}/contact`, label: n('contact') },
+  ];
+
   return (
-    <footer className="bg-navy text-silver-300 border-t border-gold-500/20">
-      {/* بخش اصلی فوتر */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-        <div className="grid md:grid-cols-4 gap-10">
-          {/* معرفی برند */}
-          <div className="md:col-span-1">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="relative w-11 h-11 shrink-0">
-                <Image src="/uploads/logo.png" alt={n('brandName')} fill className="object-contain" />
-              </div>
-              <span className="text-white font-bold text-base leading-tight">{n('brandName')}</span>
-            </div>
-            <p className="text-sm leading-relaxed text-silver-400">
-              {t('companyDescription')}
-            </p>
-            <div className="flex items-center gap-3 mt-5">
-              <SocialIcon icon={<Instagram size={16} />} href="#" />
-              <SocialIcon icon={<Send size={16} />} href="#" />
-              <SocialIcon icon={<Linkedin size={16} />} href="#" />
-            </div>
-          </div>
+    <footer id="site-footer" className="bg-navy-dark text-silver-300 border-t border-gold-500/25">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-4">
+        {/* ردیف ۱: برند + لینک‌ها + شبکه‌ها */}
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <Link href={`/${locale}`} className="flex items-center gap-2.5 min-w-0">
+            <span className="relative w-8 h-8 sm:w-9 sm:h-9 shrink-0">
+              <Image src="/uploads/logo-512.png" alt={n('brandName')} fill sizes="36px" className="object-contain" />
+            </span>
+            <span className="text-gold-300 font-black text-[13px] sm:text-base leading-tight">{n('brandName')}</span>
+          </Link>
 
-          {/* دسترسی سریع */}
-          <div>
-            <h3 className="text-gold-400 font-bold text-sm mb-5 tracking-wide">{t('quickLinks')}</h3>
-            <ul className="space-y-3 text-sm">
-              <li><Link href={`/${locale}`} className="hover:text-gold-400 transition-colors">{n('home')}</Link></li>
-              <li><Link href={`/${locale}/about`} className="hover:text-gold-400 transition-colors">{n('about')}</Link></li>
-              <li><Link href={`/${locale}/projects`} className="hover:text-gold-400 transition-colors">{n('projects')}</Link></li>
-              <li><Link href={`/${locale}/blog`} className="hover:text-gold-400 transition-colors">{n('blog')}</Link></li>
-              <li><Link href={`/${locale}/contact`} className="hover:text-gold-400 transition-colors">{n('contact')}</Link></li>
-            </ul>
-          </div>
+          <nav aria-label="footer" className="order-3 md:order-2 w-full md:w-auto flex flex-wrap items-center justify-center gap-x-4 gap-y-0.5 text-[13px] sm:text-sm">
+            {links.map((l) => (
+              <Link key={l.href} href={l.href} className="py-1 hover:text-gold-400 transition-colors">
+                {l.label}
+              </Link>
+            ))}
+          </nav>
 
-          {/* خدمات */}
-          <div>
-            <h3 className="text-gold-400 font-bold text-sm mb-5 tracking-wide">{n('services')}</h3>
-            <ul className="space-y-3 text-sm">
-              <li><Link href={`/${locale}/services/design`} className="hover:text-gold-400 transition-colors">{n('servicesDesign')}</Link></li>
-              <li><Link href={`/${locale}/services/construction`} className="hover:text-gold-400 transition-colors">{n('servicesConstruction')}</Link></li>
-              <li><Link href={`/${locale}/services/renovation`} className="hover:text-gold-400 transition-colors">{n('servicesRenovation')}</Link></li>
-              <li><Link href={`/${locale}/services/interior`} className="hover:text-gold-400 transition-colors">{n('servicesInterior')}</Link></li>
-              <li><Link href={`/${locale}/services/landscape`} className="hover:text-gold-400 transition-colors">{n('servicesLandscape')}</Link></li>
-            </ul>
-          </div>
-
-          {/* تماس */}
-          <div>
-            <h3 className="text-gold-400 font-bold text-sm mb-5 tracking-wide">{t('contactUs')}</h3>
-            <ul className="space-y-4 text-sm">
-              <li className="flex items-start gap-3">
-                <Phone size={16} className="text-gold-400 mt-0.5 shrink-0" />
-                <span dir="ltr" className="text-left">{t('phone')}</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <Mail size={16} className="text-gold-400 mt-0.5 shrink-0" />
-                <span>{t('email')}</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <MapPin size={16} className="text-gold-400 mt-0.5 shrink-0" />
-                <span>{t('address')}</span>
-              </li>
-            </ul>
+          <div className="order-2 md:order-3 flex items-center gap-1.5">
+            <Social href={CONTACT.instagram} label="Instagram"><Instagram size={16} /></Social>
+            <Social href={CONTACT.telegram} label="Telegram"><Send size={16} /></Social>
+            <Social href={CONTACT.linkedin} label="LinkedIn"><Linkedin size={16} /></Social>
           </div>
         </div>
-      </div>
 
-      {/* نوار پایینی */}
-      <div className="border-t border-gold-500/15">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-silver-500">
-          <p>© {new Date().getFullYear()} {n('brandName')} — {t('rights')}</p>
-          <div className="flex items-center gap-4">
-            <Link href={`/${locale}/privacy`} className="hover:text-gold-400 transition-colors">{t('privacy')}</Link>
-            <Link href={`/${locale}/terms`} className="hover:text-gold-400 transition-colors">{t('terms')}</Link>
-          </div>
-        </div>
+        {/* ردیف ۲: تماس فشرده */}
+        <ul className="mt-2 pt-2 border-t border-gold-500/15 flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-[12px] sm:text-[13px] text-silver-400">
+          <li className="flex items-center gap-1.5">
+            <Phone size={13} className="text-gold-400" />
+            <span dir="ltr">{t('phone')}</span>
+          </li>
+          <li className="flex items-center gap-1.5">
+            <Mail size={13} className="text-gold-400" />
+            <span>{t('email')}</span>
+          </li>
+          <li className="flex items-center gap-1.5">
+            <MapPin size={13} className="text-gold-400" />
+            <span>{t('address')}</span>
+          </li>
+        </ul>
+
+        <p className="mt-1.5 text-center text-[11px] text-silver-500 pe-12 sm:pe-0">
+          © {new Date().getFullYear()} {n('brandName')} — {t('rights')}
+        </p>
       </div>
     </footer>
   );
 }
 
-function SocialIcon({ icon, href }) {
+function Social({ href, label, children }) {
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer"
-      className="w-9 h-9 rounded-full border border-gold-500/30 flex items-center justify-center text-silver-400 hover:text-gold-400 hover:border-gold-400 hover:bg-gold-400/10 transition-all">
-      {icon}
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={label}
+      className="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-gold-500/30 flex items-center justify-center text-silver-400 hover:text-gold-400 hover:border-gold-400 hover:bg-gold-400/10 transition-all"
+    >
+      {children}
     </a>
   );
 }

@@ -165,7 +165,7 @@ export default function ContactPage() {
                   <label className="block text-sm font-medium mb-1 dark:text-gray-300">{t.message} *</label>
                   <textarea name="message" value={form.message} onChange={handleChange} required rows={5} className="w-full p-3 border rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-white focus:ring-2 focus:ring-primary outline-none" />
                 </div>
-                <button type="submit" disabled={loading} className="w-full md:w-auto px-8 py-3 bg-primary text-white rounded-lg font-medium hover:bg-blue-800 transition disabled:opacity-60 flex items-center justify-center gap-2">
+                <button type="submit" disabled={loading} className="w-full md:w-auto px-8 py-3 bg-gold-gradient text-navy font-bold rounded-lg font-medium hover:brightness-110 transition disabled:opacity-60 flex items-center justify-center gap-2">
                   {loading ? <Loader2 size={18} className="animate-spin" /> : <Send size={18} />}{t.send}
                 </button>
               </form>

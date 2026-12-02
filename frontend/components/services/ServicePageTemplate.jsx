@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Phone } from 'lucide-react';
+import ProcessTimeline3D from '@/components/process/ProcessTimeline3D';
 
 export default function ServicePageTemplate({ data, lang, phone = '021-88776655' }) {
   const { title, subtitle, intro, steps, whyUs } = data;
@@ -7,7 +8,7 @@ export default function ServicePageTemplate({ data, lang, phone = '021-88776655'
   return (
     <div>
       {/* HERO */}
-      <section className="relative bg-metallic-dark py-20 px-4 sm:px-8 lg:px-16 overflow-hidden">
+      <section className="relative bg-metallic-dark py-12 sm:py-16 lg:py-20 px-4 sm:px-8 lg:px-16 overflow-hidden">
         <div className="max-w-3xl relative">
           <p className="text-gold-400 text-sm font-medium mb-3">{subtitle}</p>
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-cream-50 leading-snug mb-5">
@@ -28,27 +29,13 @@ export default function ServicePageTemplate({ data, lang, phone = '021-88776655'
         </div>
       </section>
 
-      {/* STEPS */}
-      <section className="py-16 px-4 sm:px-8 lg:px-16 bg-cream-100 dark:bg-navy-light">
-        <h2 className="text-xl sm:text-2xl font-bold text-brown-700 dark:text-gold-300 mb-2">
-          {lang === 'fa' ? 'مراحل انجام کار' : 'How We Work'}
-        </h2>
-        <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {steps.map((s, i) => (
-            <div key={s.title} className="border-t-2 border-gold-500 pt-4">
-              <span className="text-xs font-bold text-gold-600 dark:text-gold-400">
-                {String(i + 1).padStart(2, '0')}
-              </span>
-              <h3 className="text-base font-bold text-brown-700 dark:text-cream-100 mt-2 mb-1.5">
-                {s.title}
-              </h3>
-              <p className="text-sm text-brown-500 dark:text-silver-400 leading-relaxed">
-                {s.desc}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
+      {/* STEPS — مراحل اجرا با ساختمان سه‌بعدی همگام */}
+      <ProcessTimeline3D
+        steps={steps}
+        lang={lang}
+        title={lang === 'fa' ? 'مراحل انجام کار' : 'How We Work'}
+        subtitle={lang === 'fa' ? 'با اسکرول کردن، ساخته شدن پروژه را مرحله‌به‌مرحله ببینید' : 'Scroll to watch the project take shape, stage by stage'}
+      />
 
       {/* WHY US */}
       <section className="py-16 px-4 sm:px-8 lg:px-16 bg-white dark:bg-navy">

@@ -58,28 +58,28 @@ export default async function UnitDetailPage({ params: { lang, slug, unitSlug } 
           
           <div className="grid grid-cols-2 gap-4 mb-8">
             <div className="card flex items-center gap-3 dark:bg-gray-800">
-              <Maximize className="text-blue-600" size={24} />
+              <Maximize className="text-gold-500" size={24} />
               <div>
                 <p className="text-sm text-gray-500">متراژ</p>
                 <p className="font-bold dark:text-white">{unit.area} م²</p>
               </div>
             </div>
             <div className="card flex items-center gap-3 dark:bg-gray-800">
-              <Bed className="text-blue-600" size={24} />
+              <Bed className="text-gold-500" size={24} />
               <div>
                 <p className="text-sm text-gray-500">اتاق</p>
                 <p className="font-bold dark:text-white">{unit.rooms}</p>
               </div>
             </div>
             <div className="card flex items-center gap-3 dark:bg-gray-800">
-              <DollarSign className="text-blue-600" size={24} />
+              <DollarSign className="text-gold-500" size={24} />
               <div>
                 <p className="text-sm text-gray-500">قیمت</p>
                 <p className="font-bold dark:text-white">{unit.price?.toLocaleString('fa-IR')} تومان</p>
               </div>
             </div>
             <div className="card flex items-center gap-3 dark:bg-gray-800">
-              <Building className="text-blue-600" size={24} />
+              <Building className="text-gold-500" size={24} />
               <div>
                 <p className="text-sm text-gray-500">طبقه</p>
                 <p className="font-bold dark:text-white">{unit.floor}</p>
@@ -98,7 +98,7 @@ export default async function UnitDetailPage({ params: { lang, slug, unitSlug } 
               <ul className="grid grid-cols-2 gap-2">
                 {unit.features.map((f, i) => (
                   <li key={i} className="flex items-center gap-2 text-gray-600 dark:text-gray-400">
-                    <span className="w-2 h-2 bg-blue-600 rounded-full"></span>
+                    <span className="w-2 h-2 bg-gold-500 rounded-full"></span>
                     {f}
                   </li>
                 ))}

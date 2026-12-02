@@ -3,7 +3,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
 import { usePathname } from 'next/navigation';
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
+import { useTheme } from 'next-themes';
 import { Menu, X, Phone, Moon, Sun, PlayCircle, Sparkles, MessageCircle, FolderOpen, ChevronDown, UserPlus, Globe } from 'lucide-react';
 
 const LANGS = [
@@ -20,13 +21,15 @@ export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
-  const [dark, setDark] = useState(false);
+  const { resolvedTheme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
   const closeTimer = useRef(null);
+  useEffect(() => setMounted(true), []);
+  const dark = mounted && resolvedTheme === 'dark';
+  const toggleTheme = () => setTheme(dark ? 'light' : 'dark');
 
-  const toggleTheme = () => {
-    document.documentElement.classList.toggle('dark');
-    setDark(!dark);
-  };
+  // با عوض‌شدن صفحه، منوی موبایل بسته شود
+  useEffect(() => { setMobileOpen(false); setLangOpen(false); }, [pathname]);
 
   const isActive = (href) => pathname === href || pathname.startsWith(href + '/');
   const pathWithoutLocale = pathname.replace(`/${locale}`, '') || '/';
@@ -55,17 +58,17 @@ export default function Header() {
     <>
       <header className="sticky top-0 z-40 bg-cream-50/95 dark:bg-navy/95 backdrop-blur border-b border-gold-400/30 dark:border-gold-500/20">
         <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6">
-          <div className="flex items-center justify-between h-16 sm:h-18 md:h-20 gap-1 sm:gap-2">
+          <div className="flex items-center justify-between h-[68px] md:h-20 gap-2">
             {/* لوگو + نام برند */}
             <Link href={`/${locale}`} className="flex items-center gap-2 sm:gap-3 min-w-0 flex-shrink">
-              <div className="relative w-9 h-9 sm:w-10 sm:h-10 md:w-12 md:h-12 shrink-0 rounded-lg sm:rounded-xl overflow-hidden bg-gold-gradient/10 ring-1 ring-gold-400/30">
-                <Image src="/uploads/logo.png" alt={t('brandName')} fill className="object-contain p-1" priority />
+              <div className="relative w-11 h-11 md:w-12 md:h-12 shrink-0 rounded-lg sm:rounded-xl overflow-hidden bg-gold-gradient/10 ring-1 ring-gold-400/30">
+                <Image src="/uploads/logo-512.png" alt={t('brandName')} fill className="object-contain p-1" priority />
               </div>
-              <div className="flex flex-col leading-tight min-w-0 max-w-[120px] sm:max-w-[180px] md:max-w-[250px]">
-                <span className="font-bold text-xs sm:text-sm md:text-base lg:text-lg text-brown-700 dark:text-gold-400 truncate">
+              <div className="flex flex-col leading-snug min-w-0 max-w-[170px] sm:max-w-[260px] md:max-w-[300px]">
+                <span className="font-black text-[15px] sm:text-base md:text-lg text-brown-700 dark:text-gold-400 line-clamp-2">
                   {t('brandName')}
                 </span>
-                <span className="text-[9px] sm:text-[10px] md:text-[11px] text-brown-400 dark:text-silver-400 truncate hidden xs:block">
+                <span className="text-[11px] md:text-xs text-brown-400 dark:text-silver-400 truncate hidden md:block">
                   {t('slogan')}
                 </span>
               </div>
@@ -117,29 +120,29 @@ export default function Header() {
             </nav>
 
             {/* سمت راست */}
-            <div className="flex items-center gap-1 sm:gap-1.5 md:gap-2 flex-shrink-0">
+            <div className="flex items-center gap-0.5 sm:gap-1.5 md:gap-2 flex-shrink-0">
               <a href="tel:02188776655" className="hidden xl:flex items-center gap-1 text-xs xl:text-sm text-gold-600 dark:text-gold-400 font-medium whitespace-nowrap">
                 <Phone size={14} /> ۰۲۱-۸۸۷۷۶۶۵۵
               </a>
 
-              <button onClick={toggleTheme} className="p-1.5 sm:p-2 rounded-lg hover:bg-gold-400/10 text-brown-600 dark:text-silver-300">
-                {dark ? <Sun size={16} /> : <Moon size={16} />}
+              <button onClick={toggleTheme} aria-label="theme" className="w-11 h-11 flex items-center justify-center rounded-lg hover:bg-gold-400/10 text-brown-600 dark:text-silver-300">
+                {dark ? <Sun size={21} /> : <Moon size={21} />}
               </button>
 
               {/* لنگوییج سوییچر */}
               <div className="relative">
                 <button onClick={() => setLangOpen(!langOpen)}
-                  className="flex items-center gap-1 p-1.5 sm:p-2 rounded-lg hover:bg-gold-400/10 text-brown-600 dark:text-silver-300">
-                  <Globe size={16} />
+                  aria-label="language" className="w-11 h-11 flex items-center justify-center rounded-lg hover:bg-gold-400/10 text-brown-600 dark:text-silver-300">
+                  <Globe size={21} />
                 </button>
                 {langOpen && (
-                  <div className="absolute top-full left-0 mt-2 w-40 sm:w-44 bg-white dark:bg-navy border border-gold-400/20 dark:border-gold-500/25 rounded-xl shadow-xl overflow-hidden z-50">
+                  <div className="absolute top-full left-0 mt-2 w-48 bg-white dark:bg-navy border border-gold-400/20 dark:border-gold-500/25 rounded-xl shadow-xl overflow-hidden z-50">
                     {LANGS.map(l => (
                       <Link key={l.code} href={switchLocaleHref(l.code)} onClick={() => setLangOpen(false)}
-                        className={`flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm transition ${
+                        className={`flex items-center gap-2 px-4 py-3 text-sm transition ${
                           l.code === locale ? 'bg-gold-400/10 text-gold-600 dark:text-gold-400 font-medium' : 'text-brown-600 dark:text-silver-300 hover:bg-gold-400/10'
                         }`}>
-                        <span className="text-base sm:text-lg">{l.flag}</span> {l.label}
+                        <span className="text-lg">{l.flag}</span> {l.label}
                       </Link>
                     ))}
                   </div>
@@ -156,8 +159,8 @@ export default function Header() {
                 {t('admin')}
               </Link>
 
-              <button onClick={() => setMobileOpen(!mobileOpen)} className="lg:hidden p-1.5 sm:p-2 text-brown-700 dark:text-gold-400">
-                {mobileOpen ? <X size={18} /> : <Menu size={18} />}
+              <button onClick={() => setMobileOpen(!mobileOpen)} aria-label="menu" aria-expanded={mobileOpen} className="lg:hidden w-11 h-11 flex items-center justify-center rounded-lg text-brown-700 dark:text-gold-400">
+                {mobileOpen ? <X size={24} /> : <Menu size={24} />}
               </button>
             </div>
           </div>
@@ -167,36 +170,36 @@ export default function Header() {
         {mobileOpen && (
           <div className="lg:hidden border-t border-gold-400/20 bg-cream-50 dark:bg-navy max-h-[80vh] overflow-y-auto">
             <nav className="px-3 sm:px-4 py-2 sm:py-3 space-y-0.5">
-              <Link href={`/${locale}`} onClick={() => setMobileOpen(false)} className="block px-3 py-2 rounded-lg text-sm font-medium text-brown-600 dark:text-silver-300">{t('home')}</Link>
+              <Link href={`/${locale}`} onClick={() => setMobileOpen(false)} className="block px-3 py-3 rounded-lg text-base font-bold text-brown-600 dark:text-silver-300">{t('home')}</Link>
 
               <button onClick={() => setServicesOpen(!servicesOpen)}
-                className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-brown-600 dark:text-silver-300">
+                className="w-full flex items-center justify-between px-3 py-3 rounded-lg text-base font-bold text-brown-600 dark:text-silver-300">
                 {t('services')} <ChevronDown size={14} className={`transition-transform ${servicesOpen ? 'rotate-180' : ''}`} />
               </button>
               {servicesOpen && (
-                <div className="pr-3 sm:pr-4 space-y-0.5">
+                <div className="ps-4 space-y-0.5">
                   {services.map(s => (
                     <Link key={s.key} href={s.href} onClick={() => setMobileOpen(false)}
-                      className="block px-3 py-2 rounded-lg text-sm text-brown-500 dark:text-silver-400 break-words">
+                      className="block px-3 py-2.5 rounded-lg text-[15px] text-brown-500 dark:text-silver-400 break-words">
                       {t(s.key)}
                     </Link>
                   ))}
                 </div>
               )}
 
-              <Link href={`/${locale}/projects`} onClick={() => setMobileOpen(false)} className="block px-3 py-2 rounded-lg text-sm font-medium text-brown-600 dark:text-silver-300">{t('projects')}</Link>
-              <Link href={`/${locale}/blog`} onClick={() => setMobileOpen(false)} className="block px-3 py-2 rounded-lg text-sm font-medium text-brown-600 dark:text-silver-300">{t('blog')}</Link>
-              <Link href={`/${locale}/about`} onClick={() => setMobileOpen(false)} className="block px-3 py-2 rounded-lg text-sm font-medium text-brown-600 dark:text-silver-300">{t('about')}</Link>
-              <Link href={`/${locale}/contact`} onClick={() => setMobileOpen(false)} className="block px-3 py-2 rounded-lg text-sm font-medium text-brown-600 dark:text-silver-300">{t('contact')}</Link>
+              <Link href={`/${locale}/projects`} onClick={() => setMobileOpen(false)} className="block px-3 py-3 rounded-lg text-base font-bold text-brown-600 dark:text-silver-300">{t('projects')}</Link>
+              <Link href={`/${locale}/blog`} onClick={() => setMobileOpen(false)} className="block px-3 py-3 rounded-lg text-base font-bold text-brown-600 dark:text-silver-300">{t('blog')}</Link>
+              <Link href={`/${locale}/about`} onClick={() => setMobileOpen(false)} className="block px-3 py-3 rounded-lg text-base font-bold text-brown-600 dark:text-silver-300">{t('about')}</Link>
+              <Link href={`/${locale}/contact`} onClick={() => setMobileOpen(false)} className="block px-3 py-3 rounded-lg text-base font-bold text-brown-600 dark:text-silver-300">{t('contact')}</Link>
 
               <div className="pt-2 mt-2 border-t border-gold-400/15 flex flex-wrap items-center gap-2">
-                <a href="tel:02188776655" className="flex items-center gap-1 text-sm text-gold-600 dark:text-gold-400 font-medium px-3 py-2">
-                  <Phone size={16} /> ۰۲۱-۸۸۷۷۶۶۵۵
+                <a href="tel:02188776655" className="flex items-center gap-2 text-base text-gold-600 dark:text-gold-400 font-bold px-3 py-2.5">
+                  <Phone size={18} /> ۰۲۱-۸۸۷۷۶۶۵۵
                 </a>
               </div>
 
-              <Link href={`/${locale}/register`} onClick={() => setMobileOpen(false)} className="block px-3 py-2 rounded-lg text-sm font-medium text-gold-600 dark:text-gold-400">{t('register')}</Link>
-              <Link href={`/${locale}/admin/login`} onClick={() => setMobileOpen(false)} className="block px-3 py-2 rounded-lg text-sm font-medium text-gold-600 dark:text-gold-400">{t('admin')}</Link>
+              <Link href={`/${locale}/register`} onClick={() => setMobileOpen(false)} className="block px-3 py-3 rounded-lg text-base font-bold text-gold-600 dark:text-gold-400">{t('register')}</Link>
+              <Link href={`/${locale}/admin/login`} onClick={() => setMobileOpen(false)} className="block px-3 py-3 rounded-lg text-base font-bold text-gold-600 dark:text-gold-400">{t('admin')}</Link>
             </nav>
           </div>
         )}
@@ -204,36 +207,25 @@ export default function Header() {
 
       {/* نوار دکمه‌های رسانه‌ای با لینک */}
       <div className="bg-metallic-dark border-b border-gold-500/20">
-        <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-2 sm:py-3">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2">
-            <MediaButton href={`/${locale}/testimonials`} icon={<MessageCircle size={16} />} label={t('testimonials')} />
-            <MediaButton href={`/${locale}/videos`} icon={<PlayCircle size={16} />} label={t('projectVideos')} />
-            <MediaButton href={`/${locale}/virtual-tour`} icon={<FolderOpen size={16} />} label={t('virtualTour')} />
-            <MediaButton href={`/${locale}/animations`} icon={<Sparkles size={16} />} label={t('animations')} />
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-2.5 sm:py-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <MediaButton href={`/${locale}/testimonials`} icon={<MessageCircle size={18} />} label={t('testimonials')} />
+            <MediaButton href={`/${locale}/videos`} icon={<PlayCircle size={18} />} label={t('projectVideos')} />
+            <MediaButton href={`/${locale}/virtual-tour`} icon={<FolderOpen size={18} />} label={t('virtualTour')} />
+            <MediaButton href={`/${locale}/animations`} icon={<Sparkles size={18} />} label={t('animations')} />
           </div>
         </div>
       </div>
 
-      {/* دکمه‌های شناور پایین صفحه */}
-      <div className="fixed bottom-4 inset-x-0 z-50 flex justify-center gap-2 sm:gap-3 px-3 sm:px-4 pointer-events-none">
-        <Link href={`/${locale}/projects`}
-          className="pointer-events-auto flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-navy/95 border border-gold-400/40 text-gold-300 text-xs sm:text-sm font-medium shadow-lg hover:shadow-gold-glow transition whitespace-nowrap">
-          <FolderOpen size={14} /> {t('floatingProjects')}
-        </Link>
-        <Link href={`/${locale}/contact`}
-          className="pointer-events-auto flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-gold-gradient text-navy text-xs sm:text-sm font-bold shadow-gold-glow hover:brightness-110 transition whitespace-nowrap">
-          <Phone size={14} /> {t('floatingConsultation')}
-        </Link>
-      </div>
     </>
   );
 }
 
 function MediaButton({ href, icon, label }) {
   return (
-    <Link href={href} className="flex items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-2 sm:py-3 rounded-lg border border-gold-500/30 bg-navy/40 text-silver-300 hover:border-gold-400 hover:bg-gold-400/5 transition min-h-[40px] sm:min-h-[48px]">
-      <span className="text-gold-400 flex-shrink-0">{icon}</span>
-      <span className="text-[10px] sm:text-xs md:text-sm font-bold text-gold-300 animate-blink-glow whitespace-nowrap">{label}</span>
+    <Link href={href} className="flex items-center justify-center gap-2 px-2 sm:px-3 py-2 rounded-lg border border-gold-500/40 bg-black/40 text-silver-300 hover:border-gold-400 hover:bg-gold-400/10 transition min-h-[46px] sm:min-h-[50px]">
+      <span className="text-gold-400 flex-shrink-0 hidden min-[360px]:inline">{icon}</span>
+      <span className="text-[13px] sm:text-sm md:text-[15px] font-bold text-gold-300 leading-tight text-center">{label}</span>
     </Link>
   );
 }

@@ -3,7 +3,7 @@
     "title": "Bonyan Sazeh Kourosh Kabir Shiraz",
     "description": "Bonyan Sazeh Kourosh Kabir Shiraz Construction Company, a trusted name with years of experience in the construction industry"
   },
- "Nav": {
+  "Nav": {
     "home": "Home",
     "about": "About Us",
     "projects": "Projects",
@@ -29,7 +29,6 @@
     "servicesConsulting": "Consulting & Cost Estimation",
     "floatingProjects": "Portfolio",
     "floatingConsultation": "Free Consultation"
-
   },
   "Home": {
     "heroTitle": "Building a Better Future",
@@ -52,7 +51,9 @@
     "servicesResidential": "Residential Construction",
     "servicesCommercial": "Commercial Construction",
     "servicesIndustrial": "Industrial Projects",
-    "servicesRenovation": "Renovation"
+    "servicesRenovation": "Renovation",
+    "processTitle": "How Your Project Is Built",
+    "processSubtitle": "Scroll to watch a project take shape, from site preparation to key handover"
   },
   "Projects": {
     "title": "Projects",
@@ -125,15 +126,15 @@
     "actions": "Actions"
   },
   "Footer": {
-  "company": "Bonyan Sazeh Kourosh Kabir Shiraz",
-  "companyDescription": "Over 20 years of experience in design, engineering, and execution of residential, commercial, and industrial projects with global standards.",
-  "rights": "All rights reserved",
-  "quickLinks": "Quick Links",
-  "contactUs": "Contact Us",
-  "phone": "+98 21 8877 6655",
-  "email": "info@bonyansazeh.com",
-  "address": "Shiraz, Kourosh Kabir St",
-  "privacy": "Privacy Policy",
-  "terms": "Terms & Conditions"
-}
+    "company": "Bonyan Sazeh Kourosh Kabir Shiraz",
+    "companyDescription": "Over 20 years of experience in design, engineering, and execution of residential, commercial, and industrial projects with global standards.",
+    "rights": "All rights reserved",
+    "quickLinks": "Quick Links",
+    "contactUs": "Contact Us",
+    "phone": "+98 21 8877 6655",
+    "email": "info@bonyansazeh.com",
+    "address": "Shiraz, Kourosh Kabir St",
+    "privacy": "Privacy Policy",
+    "terms": "Terms & Conditions"
+  }
 }

@@ -30,7 +30,7 @@ const STATUS_LABELS = {
 
 const STATUS_COLORS = {
   foundation: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
-  skeleton: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+  skeleton: 'bg-gold-400/20 text-gold-600 dark:bg-gold-500/20 dark:text-gold-400',
   finishing: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400',
   delivered: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
 };

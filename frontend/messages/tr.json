@@ -3,7 +3,7 @@
     "title": "Bonyan Sazeh Kourosh Kabir Shiraz",
     "description": "Bonyan Sazeh Kourosh Kabir Shiraz İnşaat Şirketi, inşaat sektöründe yıllara dayanan tecrübesiyle güvenilir bir isim"
   },
-"Nav": {
+  "Nav": {
     "home": "Ana Sayfa",
     "about": "Hakkımızda",
     "projects": "Projeler",
@@ -29,7 +29,6 @@
     "servicesConsulting": "Danışmanlık ve Maliyet Tahmini",
     "floatingProjects": "Portföy",
     "floatingConsultation": "Ücretsiz Danışmanlık"
-
   },
   "Home": {
     "heroTitle": "Daha İyi Bir Gelecek İnşa Ediyoruz",
@@ -52,7 +51,9 @@
     "servicesResidential": "Konut İnşaatı",
     "servicesCommercial": "Ticari İnşaat",
     "servicesIndustrial": "Endüstriyel Projeler",
-    "servicesRenovation": "Tadilat ve Yenileme"
+    "servicesRenovation": "Tadilat ve Yenileme",
+    "processTitle": "Projeniz Nasıl İnşa Edilir",
+    "processSubtitle": "Arazi hazırlığından anahtar teslimine kadar projenin adım adım şekillenişini izleyin"
   },
   "Projects": {
     "title": "Projeler",
@@ -124,16 +125,16 @@
     "status": "Durum",
     "actions": "İşlemler"
   },
-"Footer": {
-  "company": "Bonyan Sazeh Kourosh Kabir Shiraz",
-  "companyDescription": "Konut, ticari ve endüstriyel projelerin tasarımı, mühendisliği ve uygulamasında 20 yılı aşkın deneyim, küresel standartlarda.",
-  "rights": "Tüm hakları saklıdır",
-  "quickLinks": "Hızlı Erişim",
-  "contactUs": "Bize Ulaşın",
-  "phone": "۰۲۱-۸۸۷۷۶۶۵۵",
-  "email": "info@bonyansazeh.com",
-  "address": "Şiraz, Kiros Caddesi",
-  "privacy": "Gizlilik Politikası",
-  "terms": "Kullanım Koşulları"
-}
+  "Footer": {
+    "company": "Bonyan Sazeh Kourosh Kabir Shiraz",
+    "companyDescription": "Konut, ticari ve endüstriyel projelerin tasarımı, mühendisliği ve uygulamasında 20 yılı aşkın deneyim, küresel standartlarda.",
+    "rights": "Tüm hakları saklıdır",
+    "quickLinks": "Hızlı Erişim",
+    "contactUs": "Bize Ulaşın",
+    "phone": "۰۲۱-۸۸۷۷۶۶۵۵",
+    "email": "info@bonyansazeh.com",
+    "address": "Şiraz, Kiros Caddesi",
+    "privacy": "Gizlilik Politikası",
+    "terms": "Kullanım Koşulları"
+  }
 }
