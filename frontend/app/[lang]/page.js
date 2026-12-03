@@ -70,7 +70,7 @@ export default async function HomePage({ params: { lang } }) {
             {serviceSlugs.map((slug, i) => (
               <Reveal key={slug} delay={(i % 4) * 90}>
                 <Link href={`/${lang}/services/${slug}`} className="photo-card group block h-56 sm:h-72 bg-navy-dark">
-                  <SmartImage src={slot(SERVICE_IMG[slug])} alt="" />
+                  <SmartImage src={slot(SERVICE_IMG[slug])} alt="" sizes="(max-width: 768px) 50vw, 25vw" />
                   <span className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
                   <span className="absolute inset-x-3 sm:inset-x-4 bottom-3 sm:bottom-4">
                     <span className="block text-white font-black text-sm sm:text-lg leading-snug">{servicesData[slug][lang].title.split(/[،,،:]/)[0].slice(0, 46)}</span>
@@ -88,7 +88,7 @@ export default async function HomePage({ params: { lang } }) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="flex items-end justify-between gap-4">
             <SectionHead title={t('latestProjects')} />
-            <Link href={`/${lang}/projects`} className="mb-12 shrink-0 flex items-center gap-1 text-gold-600 dark:text-gold-400 font-bold text-sm sm:text-base">{t('viewAll')} <Arrow size={16} /></Link>
+            <Link href={`/${lang}/projects`} className="mb-12 shrink-0 flex items-center gap-1 text-gold-600 dark:text-gold-400 font-bold text-sm sm:text-base" aria-label={`${t('viewAll')}: ${t('latestProjects')}`}>{t('viewAll')} <Arrow size={16} /></Link>
           </div>
           {projects.length === 0 ? (
             <p className="text-brown-400 dark:text-silver-500 text-center py-8">{t('noProjects')}</p>
@@ -128,7 +128,7 @@ export default async function HomePage({ params: { lang } }) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="flex items-end justify-between gap-4">
             <SectionHead title={t('latestArticles')} />
-            <Link href={`/${lang}/blog`} className="mb-12 shrink-0 flex items-center gap-1 text-gold-600 dark:text-gold-400 font-bold text-sm sm:text-base">{t('viewAll')} <Arrow size={16} /></Link>
+            <Link href={`/${lang}/blog`} className="mb-12 shrink-0 flex items-center gap-1 text-gold-600 dark:text-gold-400 font-bold text-sm sm:text-base" aria-label={`${t('viewAll')}: ${t('latestArticles')}`}>{t('viewAll')} <Arrow size={16} /></Link>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
             {articles.map((a, i) => (<Reveal key={a.slug} delay={i * 120}><ArticleCard a={a} lang={lang} /></Reveal>))}
@@ -149,7 +149,7 @@ export default async function HomePage({ params: { lang } }) {
                 <figure className="photo-card h-full p-6 bg-white dark:bg-navy-light">
                   <blockquote className="text-brown-600 dark:text-silver-300 leading-8">“{x.quote}”</blockquote>
                   <figcaption className="mt-5 flex items-center gap-3">
-                    <span className="relative w-12 h-12 rounded-full overflow-hidden ring-2 ring-gold-400/60 shrink-0"><SmartImage src={slot(['vid1', 'tour2', 'anim2'][i])} alt="" /></span>
+                    <span className="relative w-12 h-12 rounded-full overflow-hidden ring-2 ring-gold-400/60 shrink-0"><SmartImage src={slot(['vid1', 'tour2', 'anim2'][i])} alt="" sizes="48px" /></span>
                     <span><span className="block font-black text-brown-700 dark:text-gold-300 text-sm">{x.name}</span><span className="block text-xs text-brown-400 dark:text-silver-500">{x.role}</span></span>
                   </figcaption>
                 </figure>

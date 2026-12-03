@@ -27,7 +27,7 @@ export default async function TestimonialsPage({ params: { lang } }) {
                 <Quote size={30} className="text-gold-400 mb-3" />
                 <blockquote className="text-brown-600 dark:text-silver-300 leading-8 flex-1">{x.quote}</blockquote>
                 <figcaption className="mt-6 pt-4 border-t border-gold-400/20 flex items-center gap-3">
-                  <span className="relative w-14 h-14 rounded-full overflow-hidden ring-2 ring-gold-400/70 shrink-0"><SmartImage src={slot(avatars[i])} alt="" /></span>
+                  <span className="relative w-14 h-14 rounded-full overflow-hidden ring-2 ring-gold-400/70 shrink-0"><SmartImage src={slot(avatars[i])} alt="" sizes="56px" /></span>
                   <span><span className="block font-black text-brown-700 dark:text-gold-300">{x.name}</span><span className="block text-xs text-brown-400 dark:text-silver-500">{x.role}</span></span>
                 </figcaption>
               </figure>

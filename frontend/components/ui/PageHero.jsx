@@ -8,7 +8,7 @@ export default function PageHero({ image, title, subtitle, eyebrow, children, ta
   return (
     <section className={`relative isolate overflow-hidden bg-navy-dark text-white ${tall ? 'min-h-[calc(100svh-200px)]' : 'min-h-[56svh]'} lg:min-h-[calc(100svh-72px)] flex items-end lg:items-center`}>
       <div className="absolute inset-0 -z-10 overflow-hidden">
-        <SmartImage src={image} alt="" priority className="ken-burns" />
+        <SmartImage src={image} alt="" priority sizes="100vw" className="ken-burns" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/30 lg:bg-gradient-to-r lg:from-black/80 lg:via-black/45 lg:to-black/10 rtl:lg:bg-gradient-to-l" />
         <div className="absolute inset-0 hero-grid opacity-40" />
         <div className="absolute inset-x-0 top-0 h-[3px] bg-gold-gradient" />
@@ -22,17 +22,17 @@ export default function PageHero({ image, title, subtitle, eyebrow, children, ta
 
       <div className="relative w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pb-28 pt-20 sm:pb-24 lg:py-24">
         <div className="max-w-3xl">
-          {eyebrow && <p className="animate-fade-up text-gold-300 font-bold text-base sm:text-lg mb-3 drop-shadow">{eyebrow}</p>}
-          <h1 className="animate-fade-up text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-black leading-[1.15] drop-shadow-lg" style={{ animationDelay: '100ms' }}>
+          {eyebrow && <p className="animate-rise text-gold-300 font-bold text-base sm:text-lg mb-3 drop-shadow">{eyebrow}</p>}
+          <h1 className="animate-rise text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-black leading-[1.15] drop-shadow-lg" style={{ animationDelay: '100ms' }}>
             {title}
           </h1>
-          <span className="gold-rule animate-fade-up" style={{ animationDelay: '200ms' }} />
+          <span className="gold-rule animate-rise" style={{ animationDelay: '200ms' }} />
           {subtitle && (
-            <p className="animate-fade-up mt-5 text-base sm:text-xl lg:text-2xl leading-8 sm:leading-9 text-silver-200 max-w-2xl drop-shadow" style={{ animationDelay: '280ms' }}>
+            <p className="animate-rise mt-5 text-base sm:text-xl lg:text-2xl leading-8 sm:leading-9 text-silver-200 max-w-2xl drop-shadow" style={{ animationDelay: '280ms' }}>
               {subtitle}
             </p>
           )}
-          {children && <div className="animate-fade-up mt-8 flex flex-wrap gap-3 sm:gap-4" style={{ animationDelay: '380ms' }}>{children}</div>}
+          {children && <div className="animate-rise mt-8 flex flex-wrap gap-3 sm:gap-4" style={{ animationDelay: '380ms' }}>{children}</div>}
         </div>
       </div>
     </section>

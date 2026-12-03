@@ -1,13 +1,31 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 /**
  * عکس WebP با بارگذاری تنبل. اگر فایل هنوز روی سرور نبود، به‌جای عکس شکسته،
  * یک طرح نقشه‌ی مهندسی طلایی نشان می‌دهد (سایت هیچ‌وقت خالی یا شکسته دیده نمی‌شود).
  * والد باید relative و دارای ارتفاع باشد.
  */
-export default function SmartImage({ src, alt = '', className = '', priority = false, style, fit = 'cover', ...rest }) {
+// عکس‌های /uploads/site سه اندازه دارند: -xs (۲۴۰)، -sm (۶۴۰) و اصلی (۱۶۰۰؛ هیرو ۱۹۲۰). مرورگر فقط اندازه‌ی لازم را می‌گیرد.
+const SITE = /^(\/uploads\/site\/(?:site-\d+|hero-home))\.webp$/;
+function buildSrcSet(src) {
+  const m = SITE.exec(src || '');
+  if (!m) return undefined;
+  const big = m[1].endsWith('hero-home') ? 1920 : 1600;
+  return `${m[1]}-xs.webp 240w, ${m[1]}-sm.webp 640w, ${src} ${big}w`;
+}
+
+export default function SmartImage({ src, alt = '', className = '', priority = false, style, fit = 'cover', sizes = '(max-width: 768px) 100vw, 33vw', ...rest }) {
   const [failed, setFailed] = useState(false);
+  const imgRef = useRef(null);
+  const [noSet, setNoSet] = useState(false); // اگر نسخه‌های -sm/-xs هنوز ساخته نشده‌اند، به عکس اصلی برمی‌گردد
+  const onErr = () => (buildSrcSet(src) && !noSet ? setNoSet(true) : setFailed(true));
+  // خطایی که قبل از هیدریت اتفاق افتاده (onError ری‌اکت آن را نمی‌بیند) را بعد از mount می‌گیریم
+  useEffect(() => {
+    const el = imgRef.current;
+    if (el && el.complete && el.naturalWidth === 0) onErr();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [src, noSet]);
   if (failed || !src) {
     return (
       <div className={`absolute inset-0 bp-fallback ${className}`} role="img" aria-label={alt} style={style}>
@@ -24,12 +42,15 @@ export default function SmartImage({ src, alt = '', className = '', priority = f
   // eslint-disable-next-line @next/next/no-img-element
   return (
     <img
+      ref={imgRef}
       src={src}
+      srcSet={noSet ? undefined : buildSrcSet(src)}
+      sizes={!noSet && buildSrcSet(src) ? sizes : undefined}
       alt={alt}
       loading={priority ? 'eager' : 'lazy'}
       decoding="async"
       fetchPriority={priority ? 'high' : 'auto'}
-      onError={() => setFailed(true)}
+      onError={onErr}
       className={`absolute inset-0 w-full h-full ${fit === 'contain' ? 'object-contain' : 'object-cover'} ${className}`}
       style={style}
       {...rest}

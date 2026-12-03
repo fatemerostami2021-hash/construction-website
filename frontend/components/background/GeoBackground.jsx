@@ -44,12 +44,17 @@ export default function GeoBackground() {
         // WebGL در دسترس نیست: لایه‌ی CSS کافی است
       }
     };
-    // بعد از اینکه صفحه آماده شد (تا سرعت اولیه افت نکند)
-    const idle = window.requestIdleCallback || ((cb) => setTimeout(cb, 700));
-    const handle = idle(boot, { timeout: 2500 });
+    // فقط بعد از اولین تعامل کاربر (اسکرول/موس/لمس/کلید) بالا می‌آید تا سرعت اولیه و TBT خراب نشود
+    let started = false;
+    const go = () => {
+      if (started) return; started = true;
+      ['scroll', 'pointermove', 'pointerdown', 'keydown', 'touchstart'].forEach((ev) => window.removeEventListener(ev, go));
+      (window.requestIdleCallback || ((cb) => setTimeout(cb, 50)))(boot, { timeout: 1500 });
+    };
+    ['scroll', 'pointermove', 'pointerdown', 'keydown', 'touchstart'].forEach((ev) => window.addEventListener(ev, go, { passive: true, once: true }));
     return () => {
       cancelled = true;
-      (window.cancelIdleCallback || clearTimeout)(handle);
+      ['scroll', 'pointermove', 'pointerdown', 'keydown', 'touchstart'].forEach((ev) => window.removeEventListener(ev, go));
       if (onResize) window.removeEventListener('resize', onResize);
       if (onScroll) window.removeEventListener('scroll', onScroll);
       if (onVis) document.removeEventListener('visibilitychange', onVis);

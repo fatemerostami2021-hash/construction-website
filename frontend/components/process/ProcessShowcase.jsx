@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import SmartImage from '@/components/ui/SmartImage';
-import { loadGsap, prefersReducedMotion, toLocalDigits } from '@/lib/gsapClient';
+import { loadGsap, prefersReducedMotion, toLocalDigits, whenNear } from '@/lib/gsapClient';
 import { slot } from '@/lib/data/images';
 import { ui } from '@/lib/content/ui';
 
@@ -20,6 +20,7 @@ export default function ProcessShowcase({ steps, lang = 'fa', title, subtitle, i
 
   const [active, setActive] = useState(0);
   const [reduce, setReduce] = useState(false);
+  const [ready, setReady] = useState(false); // تا نزدیک نشدن به این بخش، GSAP بارگذاری نمی‌شود
   const seen = useRef(new Set([0, 1]));
   const outer = useRef(null);
   const stage = useRef(null);
@@ -27,10 +28,11 @@ export default function ProcessShowcase({ steps, lang = 'fa', title, subtitle, i
   const prev = useRef(0);
 
   useEffect(() => { setReduce(prefersReducedMotion()); }, []);
+  useEffect(() => whenNear(outer.current, () => setReady(true), '1400px'), []);
 
   // تعیین مرحله‌ی فعال + مقادیر اسکرابِ پیوسته
   useEffect(() => {
-    if (reduce) return;
+    if (reduce || !ready) return;
     let ctx; let dead = false;
     loadGsap().then(({ gsap, ScrollTrigger }) => {
       if (dead || !outer.current) return;
@@ -56,12 +58,12 @@ export default function ProcessShowcase({ steps, lang = 'fa', title, subtitle, i
       }, stage);
     });
     return () => { dead = true; stRef.current?.kill(); ctx?.revert(); };
-  }, [N, reduce, rtl]);
+  }, [N, reduce, rtl, ready]);
 
   // انیمیشن تعویض مرحله (برش مورب + ورود کلمات عنوان)
   useEffect(() => {
     seen.current.add(active); seen.current.add(Math.min(N - 1, active + 1));
-    if (reduce) { prev.current = active; return; }
+    if (reduce || !ready) { prev.current = active; return; }
     let dead = false;
     loadGsap().then(({ gsap }) => {
       if (dead || !stage.current) return;
@@ -83,7 +85,7 @@ export default function ProcessShowcase({ steps, lang = 'fa', title, subtitle, i
       prev.current = active;
     });
     return () => { dead = true; };
-  }, [active, N, reduce, rtl]);
+  }, [active, N, reduce, rtl, ready]);
 
   const goTo = (i) => {
     const st = stRef.current;
@@ -131,7 +133,7 @@ export default function ProcessShowcase({ steps, lang = 'fa', title, subtitle, i
             <div className="lg:col-span-7 relative rounded-2xl overflow-hidden border border-gold-400/40 bg-navy-dark shadow-gold-glow">
               {imgs.map((src, i) => (
                 <div key={i} data-img={i} className="absolute inset-0" style={{ opacity: i === 0 ? 1 : 0, zIndex: i === 0 ? 2 : 0 }}>
-                  {(seen.current.has(i) || i === active) && <SmartImage src={src} alt={steps[i].title} priority={i === 0} />}
+                  {(seen.current.has(i) || i === active) && <SmartImage src={src} alt={steps[i].title} priority={i === 0} sizes="(max-width: 1024px) 100vw, 60vw" />}
                 </div>
               ))}
               <div className="absolute inset-0 z-[3] bg-gradient-to-t from-black/70 via-transparent to-black/20 pointer-events-none" />

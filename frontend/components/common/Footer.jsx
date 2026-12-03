@@ -28,7 +28,7 @@ export default function Footer() {
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <Link href={`/${locale}`} className="flex items-center gap-2.5 min-w-0">
             <span className="relative w-8 h-8 sm:w-9 sm:h-9 shrink-0">
-              <Image src="/uploads/logo.png" alt={n('brandName')} fill sizes="36px" className="object-contain" />
+              <Image src="/uploads/logo.png" alt="" fill sizes="36px" className="object-contain" />
             </span>
             <span className="text-gold-300 font-black text-[13px] sm:text-base leading-tight">{n('brandName')}</span>
           </Link>

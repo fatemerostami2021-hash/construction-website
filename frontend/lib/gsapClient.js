@@ -15,3 +15,12 @@ export const toLocalDigits = (n, lang) => {
   const set = lang === 'fa' ? '۰۱۲۳۴۵۶۷۸۹' : lang === 'ar' ? '٠١٢٣٤٥٦٧٨٩' : null;
   return set ? String(n).replace(/\d/g, (d) => set[d]) : String(n);
 };
+
+/** کد را فقط وقتی اجرا می‌کند که عنصر نزدیک صفحه‌ی نمایش شد (GSAP تا آن موقع دانلود/اجرا نمی‌شود). */
+export function whenNear(el, cb, margin = '700px') {
+  if (typeof window === 'undefined' || !el) return () => {};
+  if (!('IntersectionObserver' in window)) { cb(); return () => {}; }
+  const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); cb(); } }, { rootMargin: margin });
+  io.observe(el);
+  return () => io.disconnect();
+}

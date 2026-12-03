@@ -29,6 +29,8 @@ export default function Header() {
   const u = ui(locale);
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [everOpened, setEverOpened] = useState(false); // عکس‌های منو تا اولین باز شدن دانلود نشوند
+  useEffect(() => { if (open) setEverOpened(true); }, [open]);
   const [mega, setMega] = useState(false);
   const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
@@ -85,7 +87,7 @@ export default function Header() {
                     {SERVICE_KEYS.map(([slug, key]) => (
                       <Link key={slug} href={`/${locale}/services/${slug}`} className="group block rounded-xl overflow-hidden border border-gold-400/15 hover:border-gold-400/70 transition">
                         <span className="relative block h-24 overflow-hidden">
-                          <SmartImage src={slot(SERVICE_IMG[slug])} alt="" className="group-hover:scale-110 transition-transform duration-700" />
+                          <SmartImage src={slot(SERVICE_IMG[slug])} alt="" sizes="220px" className="group-hover:scale-110 transition-transform duration-700" />
                           <span className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
                         </span>
                         <span className="block px-3 py-2.5 text-[13px] font-bold text-silver-200 group-hover:text-gold-300 leading-snug">{t(key)}</span>
@@ -131,10 +133,10 @@ export default function Header() {
         <div className="px-5 pt-5">
           <p className="menu-item text-xs font-bold text-gold-400 mb-2" style={{ '--i': 5 }}>{t('services')}</p>
           <div className="grid grid-cols-2 gap-2">
-            {SERVICE_KEYS.map(([slug, key], i) => (
+            {everOpened && SERVICE_KEYS.map(([slug, key], i) => (
               <Link key={slug} href={`/${locale}/services/${slug}`} onClick={() => setOpen(false)} style={{ '--i': 6 + i }}
                 className="menu-item group relative h-[68px] rounded-xl overflow-hidden border border-gold-400/20 hover:border-gold-400/80 transition">
-                <SmartImage src={slot(SERVICE_IMG[slug])} alt="" className="group-hover:scale-110 transition-transform duration-700" />
+                <SmartImage src={slot(SERVICE_IMG[slug])} alt="" sizes="200px" className="group-hover:scale-110 transition-transform duration-700" />
                 <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/20" />
                 <span className="absolute inset-x-2 bottom-1.5 text-[12px] font-bold text-white leading-tight line-clamp-2">{t(key)}</span>
               </Link>

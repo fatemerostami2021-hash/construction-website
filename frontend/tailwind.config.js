@@ -48,7 +48,7 @@ module.exports = {
         dark: '#0B0A09',
       },
       fontFamily: {
-        sans: ['Vazirmatn', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-v-latin)', 'var(--font-v-arabic)', 'var(--font-v-latinext)', 'Vazirmatn', 'system-ui', 'sans-serif'],
       },
       backgroundImage: {
         'gold-gradient': 'linear-gradient(135deg, #D4AF37 0%, #C9A227 50%, #B08A1E 100%)',

@@ -25,22 +25,29 @@ for (const f of files) {
   seen.set(hash, f); unique.push(f);
 }
 
+// سه اندازه: اصلی (کیفیت ۷۲)، -sm (۶۴۰px) و -xs (۲۴۰px) تا موبایل عکس بزرگ دانلود نکند
+async function variants(input, base, bigWidth) {
+  const img = () => sharp(input).rotate();
+  await img().resize({ width: bigWidth, withoutEnlargement: true }).webp({ quality: 72, effort: 5 }).toFile(`${base}.webp`);
+  await img().resize({ width: 640, withoutEnlargement: true }).webp({ quality: 70, effort: 5 }).toFile(`${base}-sm.webp`);
+  await img().resize({ width: 240, withoutEnlargement: true }).webp({ quality: 65, effort: 5 }).toFile(`${base}-xs.webp`);
+}
 const pad = (n) => String(n).padStart(2, '0');
 const tiles = [];
 let i = 0;
 for (const f of unique) {
   i += 1;
   const out = path.join(OUT, `site-${pad(i)}.webp`);
-  await sharp(path.join(SRC, f)).rotate().resize({ width: 1600, withoutEnlargement: true }).webp({ quality: 78, effort: 5 }).toFile(out);
+  await variants(path.join(SRC, f), path.join(OUT, `site-${pad(i)}`), 1600);
   const kb = Math.round(fs.statSync(out).size / 1024);
-  console.log(`site-${pad(i)}.webp  ←  ${f}  (${kb} KB)`);
+  console.log(`site-${pad(i)}.webp  ←  ${f}  (${kb} KB؛ + نسخه‌های -sm و -xs)`);
   tiles.push({ n: i, buf: await sharp(out).resize(260, 170, { fit: 'cover' }).toBuffer() });
 }
 
 const hero = ['hero-home.png', 'hero-home.jpg', 'hero-home.webp'].map((n) => path.join(SRC, n)).find(fs.existsSync);
 if (hero) {
-  await sharp(hero).rotate().resize({ width: 2200, withoutEnlargement: true }).webp({ quality: 80, effort: 5 }).toFile(path.join(OUT, 'hero-home.webp'));
-  console.log('hero-home.webp ساخته شد');
+  await variants(hero, path.join(OUT, 'hero-home'), 1920);
+  console.log('hero-home.webp (+ -sm و -xs) ساخته شد');
 } else console.warn('⚠ hero-home.png پیدا نشد (باید در public/uploads/image-video باشد)');
 
 const logo = path.join(root, 'public/uploads/logo.png');

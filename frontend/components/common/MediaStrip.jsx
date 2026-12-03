@@ -19,7 +19,7 @@ export default async function MediaStrip({ lang }) {
           {items.map((it) => (
             <Link key={it.href} href={it.href} className="group flex items-center gap-2.5 p-1.5 pe-3 rounded-xl border border-gold-500/35 bg-black/45 hover:border-gold-400 hover:bg-gold-400/10 transition min-h-[52px]">
               <span className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-lg overflow-hidden shrink-0 ring-1 ring-gold-400/40">
-                <SmartImage src={it.img} alt="" className="group-hover:scale-110 transition-transform duration-500" />
+                <SmartImage src={it.img} alt="" sizes="48px" className="group-hover:scale-110 transition-transform duration-500" />
               </span>
               <span className="text-[12.5px] sm:text-sm font-bold text-gold-300 leading-tight">{it.label}</span>
             </Link>
