@@ -5,7 +5,12 @@ dist/
 build/
 *.log
 .DS_Store
-.env
-node_modules/
-uploads/
 ui-update.zip
+*.zip
+
+# آپلودهای بک‌اند (محلی) — ولی public/uploads فرانت‌اند باید در گیت باشد
+/backend/uploads/*
+!/backend/uploads/.gitkeep
+
+# عکس‌های خام (PNG سنگین) — فقط خروجی webp کامیت می‌شود
+/frontend/public/uploads/image-video/

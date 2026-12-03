@@ -7,13 +7,15 @@ import Footer from '@/components/common/Footer';
 import FloatingActions from '@/components/common/FloatingActions';
 import SupportChat from '@/components/chat/SupportChat';
 import HtmlDirection from '@/components/common/HtmlDirection';
+import GeoBackground from '@/components/background/GeoBackground';
+import MediaStrip from '@/components/common/MediaStrip';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://construction-website-eosin.vercel.app';
 const OG_LOCALE = { fa: 'fa_IR', en: 'en_US', ar: 'ar_AR', tr: 'tr_TR' };
 const KEYWORDS = {
   fa: ['شرکت ساختمانی شیراز', 'ساخت و ساز', 'طراحی و مهندسی', 'بازسازی ساختمان', 'نظارت بر ساخت', 'بنیان سازه کوروش کبیر'],
   en: ['construction company Shiraz', 'building contractor', 'structural design', 'renovation', 'construction supervision'],
-  ar: ['شركة مقاولات شيراز', 'بناء', 'تصميم هندسي', 'ترميم'],
+  ar: ['شركة مقاولات شيراز', 'بناء', 'تصميم هندسي', 'ترميم', 'بنيان سازه كوروش كبير'],
   tr: ['Şiraz inşaat şirketi', 'inşaat', 'yapı tasarımı', 'tadilat'],
 };
 
@@ -57,8 +59,10 @@ export default async function LocaleLayout({ children, params: { lang } }) {
   return (
     <NextIntlClientProvider locale={lang} messages={messages}>
       <HtmlDirection />
-      <div className="min-h-screen flex flex-col">
+      <GeoBackground />
+      <div className="page-shell min-h-screen flex flex-col">
         <Header lang={lang} />
+        <MediaStrip lang={lang} />
         <main className="flex-grow">{children}</main>
         <Footer lang={lang} />
       </div>

@@ -1,82 +1,56 @@
-const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 import Link from 'next/link';
-import Image from 'next/image';
-import { Calendar, User, Tag, FileText } from 'lucide-react';
+import { getTranslations } from 'next-intl/server';
+import PageHero from '@/components/ui/PageHero';
+import ArticleCard from '@/components/blog/ArticleCard';
+import Reveal from '@/components/motion/Reveal';
+import { fetchJson, getArticlesForLang } from '@/lib/api-data';
+import { getSampleArticles } from '@/lib/content/articles';
+import { ui } from '@/lib/content/ui';
+import { slot } from '@/lib/data/images';
 
-async function getArticles(sp) {
-  const p = new URLSearchParams();
-  if (sp.category) p.set('category', sp.category);
-  if (sp.page) p.set('page', sp.page);
-  p.set('published', 'true');
-  try {
-    const r = await fetch(`${API}/api/articles?${p.toString()}`, { next: { revalidate: 60 } });
-    if (!r.ok) return { data: [], totalPages: 0 };
-    return r.json();
-  } catch { return { data: [], totalPages: 0 }; }
-}
-
-async function getCategories() {
-  try {
-    const r = await fetch(`${API}/api/articles?limit=100&published=true`, { next: { revalidate: 3600 } });
-    const d = await r.json();
-    const a = d.data || [];
-    return [...new Set(a.map(x => x.category).filter(Boolean))];
-  } catch { return []; }
-}
-
-function fu(key, val, sp, lang) {
-  const q = new URLSearchParams(sp);
-  if (val) q.set(key, val); else q.delete(key);
-  q.delete('page'); return `/${lang}/blog?${q.toString()}`;
+export async function generateMetadata({ params: { lang } }) {
+  const t = await getTranslations({ locale: lang, namespace: 'Blog' });
+  return { title: t('title'), description: t('subtitle') };
 }
 
 export default async function BlogPage({ params: { lang }, searchParams }) {
-  const d = await getArticles(searchParams);
-  const articles = d.data || [];
-  const tp = d.totalPages || 1;
-  const cp = Number(searchParams.page) || 1;
-  const categories = await getCategories();
+  const t = await getTranslations({ locale: lang, namespace: 'Blog' });
+  const u = ui(lang);
+  const q = [searchParams.category && `&category=${encodeURIComponent(searchParams.category)}`, searchParams.page && `&page=${searchParams.page}`].filter(Boolean).join('');
+  const { items, sample, totalPages } = await getArticlesForLang(lang, { limit: 9, query: q });
+  const catsRes = await fetchJson('/api/articles?limit=100&published=true', 3600);
+  const cats = sample
+    ? [...new Set(getSampleArticles(lang).map((a) => a.category))]
+    : [...new Set((catsRes?.data || []).map((x) => x.category).filter(Boolean))];
+  const cur = Number(searchParams.page) || 1;
+  const href = (k, v) => { const p = new URLSearchParams(searchParams); v ? p.set(k, v) : p.delete(k); if (k !== 'page') p.delete('page'); const s = p.toString(); return `/${lang}/blog${s ? `?${s}` : ''}`; };
+  const chip = (a) => `px-4 py-2 rounded-lg text-sm font-bold transition ${a ? 'bg-gold-gradient text-navy shadow-gold-glow' : 'bg-white/70 dark:bg-navy-light/80 text-brown-600 dark:text-silver-300 border border-gold-400/20 hover:border-gold-400'}`;
+  const shown = sample && searchParams.category ? items.filter((a) => a.category === searchParams.category) : items;
 
   return (
-    <div className="section-padding">
-      <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-12">
-          <h1 className="text-3xl lg:text-4xl font-bold mb-4 dark:text-white">مقالات</h1>
-          <p className="text-gray-600 dark:text-gray-400">آخرین اخبار و مقالات حوزه ساخت و ساز</p>
-        </div>
-
-        {categories.length > 0 && (
-          <div className="bg-white dark:bg-gray-800 rounded-xl shadow p-4 mb-8">
-            <div className="flex flex-wrap gap-2 items-center">
-              <span className="text-sm font-medium text-gray-700 dark:text-gray-300 ml-2">دسته‌بندی:</span>
-              <Link href={fu('category', '', searchParams, lang)} className={`px-4 py-2 rounded-lg text-sm transition ${!searchParams.category ? 'bg-primary text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300'}`}>همه</Link>
-              {categories.map(c => (<Link key={c} href={fu('category', c, searchParams, lang)} className={`px-4 py-2 rounded-lg text-sm transition ${searchParams.category === c ? 'bg-primary text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300'}`}>{c}</Link>))}
+    <div>
+      <PageHero image={slot('pageBlog')} title={t('title')} subtitle={u.articlesSub} />
+      <section className="surface py-12 sm:py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          {cats.length > 0 && (
+            <div className="flex flex-wrap gap-2 items-center mb-10">
+              <span className="text-sm font-black text-brown-700 dark:text-gold-300 me-2">{t('category')}:</span>
+              <Link href={href('category', '')} className={chip(!searchParams.category)}>{t('filterAll')}</Link>
+              {cats.map((c) => <Link key={c} href={href('category', c)} className={chip(searchParams.category === c)}>{c}</Link>)}
             </div>
-          </div>
-        )}
-
-        {articles.length === 0 ? (<div className="text-center py-16 text-gray-500"><FileText size={48} className="mx-auto mb-4 opacity-50" /><p>مقاله‌ای یافت نشد</p></div>) : (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {articles.map(a => (
-              <Link key={a._id} href={`/${lang}/blog/${a.slug}`} className="card group overflow-hidden">
-                <div className="relative h-48 -mx-6 -mt-6 mb-4 overflow-hidden">
-                  {a.featuredImage ? (<Image src={a.featuredImage} alt={a.title} fill className="object-cover group-hover:scale-105 transition-transform duration-500" />) : (<div className="w-full h-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center"><FileText size={40} className="text-gray-400" /></div>)}
-                </div>
-                <div className="flex items-center gap-3 text-xs text-gray-500 dark:text-gray-400 mb-3">
-                  {a.category && <span className="px-2 py-1 bg-gold-400/10 dark:bg-gold-500/20 text-gold-600 dark:text-gold-300 rounded">{a.category}</span>}
-                  <span className="flex items-center gap-1"><Calendar size={12} />{new Date(a.createdAt).toLocaleDateString('fa-IR')}</span>
-                </div>
-                <h3 className="text-lg font-bold mb-2 dark:text-white group-hover:text-primary transition line-clamp-2">{a.title}</h3>
-                <p className="text-gray-600 dark:text-gray-400 text-sm line-clamp-2 mb-3">{a.excerpt}</p>
-                <div className="flex items-center gap-2 text-sm text-gray-500"><User size={14} /><span>{a.author || 'نویسنده'}</span></div>
-                {a.tags?.length > 0 && (<div className="flex flex-wrap gap-1 mt-3 pt-3 border-t dark:border-gray-700">{a.tags.slice(0, 3).map(t => (<span key={t} className="text-xs text-gray-500 flex items-center gap-0.5"><Tag size={10} />{t}</span>))}</div>)}
-              </Link>
-            ))}
-          </div>
-        )}
-
-        {tp > 1 && (<div className="flex justify-center gap-2 mt-12">{Array.from({ length: tp }, (_, i) => i + 1).map(p => (<Link key={p} href={fu('page', String(p), searchParams, lang)} className={`w-10 h-10 rounded-lg flex items-center justify-center text-sm font-medium transition ${cp === p ? 'bg-primary text-white' : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300'}`}>{p}</Link>))}</div>)}
-      </div>
+          )}
+          {shown.length === 0 ? <p className="text-center py-16 text-brown-500 dark:text-silver-400 font-bold">{t('noArticles')}</p> : (
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {shown.map((a, i) => (<Reveal key={a.slug} delay={(i % 3) * 100}><ArticleCard a={a} lang={lang} /></Reveal>))}
+            </div>
+          )}
+          {totalPages > 1 && (
+            <div className="flex justify-center gap-2 mt-12">
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => <Link key={n} href={href('page', String(n))} className={`w-10 h-10 rounded-lg flex items-center justify-center text-sm font-bold ${cur === n ? 'bg-gold-gradient text-navy' : 'border border-gold-400/30 text-brown-600 dark:text-silver-300'}`}>{n}</Link>)}
+            </div>
+          )}
+        </div>
+      </section>
     </div>
   );
 }

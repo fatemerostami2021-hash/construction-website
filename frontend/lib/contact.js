@@ -1,7 +1,9 @@
-// اطلاعات تماس و شبکه‌های اجتماعی — فقط همین‌جا ویرایش شود (فوتر و چت شناور از اینجا می‌خوانند)
+// اطلاعات تماس و شبکه‌های اجتماعی — فقط همین‌جا ویرایش شود (هدر، فوتر، چت شناور و صفحه تماس از اینجا می‌خوانند)
 export const CONTACT = {
-  phone: '+98 917 789 2994',
-  email: 'rostamifatemeh.963@gmail.com',
+  phone: '09177892994',
+  phoneIntl: '+98 917 789 2994',
+  phoneTel: '+989177892994',
+  email: 'fatimarostami963369@gmail.com',
   whatsapp: 'https://wa.me/989177892994',
   telegram: 'https://t.me/fitness_mindset',
   instagram: 'https://www.instagram.com/fateme.rosttamii',

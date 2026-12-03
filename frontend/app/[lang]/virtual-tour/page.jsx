@@ -1,32 +1,28 @@
-import { virtualTours } from '@/lib/data/media';
-import { FolderOpen } from 'lucide-react';
+import { getTranslations } from 'next-intl/server';
+import PageHero from '@/components/ui/PageHero';
+import PanoViewer from '@/components/media/PanoViewer';
+import LazyMount from '@/components/ui/LazyMount';
+import { ui } from '@/lib/content/ui';
+import { slot } from '@/lib/data/images';
 
-export default function VirtualTourPage({ params: { lang } }) {
+export async function generateMetadata({ params: { lang } }) {
+  const t = await getTranslations({ locale: lang, namespace: 'Nav' });
+  return { title: t('virtualTour'), description: ui(lang).tourSub };
+}
+
+export default async function VirtualTourPage({ params: { lang } }) {
+  const t = await getTranslations({ locale: lang, namespace: 'Nav' });
+  const u = ui(lang);
   return (
-    <div className="section-padding">
-      <h1 className="text-2xl lg:text-3xl font-bold text-brown-700 dark:text-gold-300 mb-2">
-        {lang === 'fa' ? 'تور مجازی ۳۶۰' : '360° Virtual Tour'}
-      </h1>
-      <p className="text-brown-400 dark:text-silver-500 mb-10">
-        {lang === 'fa' ? 'پروژه‌ها را پیش از بازدید حضوری تجربه کنید' : 'Experience our projects before visiting in person'}
-      </p>
-      <div className="grid md:grid-cols-2 gap-6">
-        {virtualTours.map((v, i) => (
-          <div key={i} className="card">
-            <div className="flex items-center gap-3 mb-4">
-              <FolderOpen size={22} className="text-gold-400" />
-              <p className="font-bold text-brown-700 dark:text-gold-300">{v.title}</p>
-            </div>
-            <div className="aspect-video bg-cream-200 dark:bg-navy-light rounded-lg flex items-center justify-center text-brown-400 dark:text-silver-500 text-sm">
-              {v.tourUrl ? (
-                <iframe src={v.tourUrl} className="w-full h-full rounded-lg" allowFullScreen />
-              ) : (
-                lang === 'fa' ? 'تور مجازی به‌زودی اضافه می‌شود' : 'Virtual tour coming soon'
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
+    <div>
+      <PageHero image={slot('pageTour')} title={t('virtualTour')} subtitle={u.tourSub} />
+      <section className="surface py-12 sm:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {['tour1', 'tour2', 'tour3'].map((k, i) => (
+            <LazyMount key={k} minHeight={280}><PanoViewer src={slot(k)} title={u[`tourT${i + 1}`]} hint={u.dragToLook} soon={u.tourSoon} /></LazyMount>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

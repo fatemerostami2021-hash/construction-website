@@ -34,5 +34,5 @@ export default function CountUp({ value, suffix = '', fa = false, duration = 160
   }, [value, duration]);
 
   const text = `${n}${suffix}`;
-  return <span ref={ref}>{fa ? toFa(text) : text}</span>;
+  return <span ref={ref} dir="ltr" className="inline-block">{fa ? toFa(text) : text}</span>;
 }

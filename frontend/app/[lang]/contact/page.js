@@ -2,7 +2,11 @@
 const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 import { useState } from 'react';
 import { useParams } from 'next/navigation';
-import { Mail, Phone, MapPin, Send, Loader2, CheckCircle, AlertCircle } from 'lucide-react';
+import { Mail, Phone, MapPin, Send, Loader2, CheckCircle, AlertCircle, MessageCircle, Clock } from 'lucide-react';
+import PageHero from '@/components/ui/PageHero';
+import { CONTACT } from '@/lib/contact';
+import { ui } from '@/lib/content/ui';
+import { slot } from '@/lib/data/images';
 
 const TRANSLATIONS = {
   fa: {
@@ -11,7 +15,7 @@ const TRANSLATIONS = {
     phone: 'تلفن',
     email: 'ایمیل',
     address: 'آدرس',
-    addressValue: 'تهران، خیابان آزادی، برج میلاد',
+    addressValue: '',
     formTitle: 'فرم تماس',
     fullName: 'نام و نام خانوادگی',
     subject: 'موضوع',
@@ -27,7 +31,7 @@ const TRANSLATIONS = {
     phone: 'Phone',
     email: 'Email',
     address: 'Address',
-    addressValue: 'Tehran, Azadi St, Milad Tower',
+    addressValue: '',
     formTitle: 'Contact Form',
     fullName: 'Full Name',
     subject: 'Subject',
@@ -43,7 +47,7 @@ const TRANSLATIONS = {
     phone: 'هاتف',
     email: 'بريد إلكتروني',
     address: 'عنوان',
-    addressValue: 'طهران، شارع آزادي، برج ميلاد',
+    addressValue: '',
     formTitle: 'نموذج الاتصال',
     fullName: 'الاسم الكامل',
     subject: 'الموضوع',
@@ -59,7 +63,7 @@ const TRANSLATIONS = {
     phone: 'Telefon',
     email: 'E-posta',
     address: 'Adres',
-    addressValue: 'Tahran, Azadi Cd, Milad Kulesi',
+    addressValue: '',
     formTitle: 'İletişim Formu',
     fullName: 'Ad Soyad',
     subject: 'Konu',
@@ -71,108 +75,65 @@ const TRANSLATIONS = {
   }
 };
 
+const field = 'w-full p-3 rounded-lg border border-gold-400/30 bg-white/80 dark:bg-navy-light/80 text-brown-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-gold-400';
+
 export default function ContactPage() {
   const { lang } = useParams();
   const t = TRANSLATIONS[lang] || TRANSLATIONS.fa;
+  const u = ui(lang);
   const [form, setForm] = useState({ fullName: '', email: '', phone: '', subject: '', message: '' });
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState(null);
-
-  const handleChange = (e) => {
-    setForm(prev => ({ ...prev, [e.target.name]: e.target.value }));
-    if (status) setStatus(null);
-  };
-
+  const handleChange = (e) => { setForm((prev) => ({ ...prev, [e.target.name]: e.target.value })); if (status) setStatus(null); };
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setStatus(null);
+    e.preventDefault(); setLoading(true); setStatus(null);
     try {
-      const res = await fetch(`${API}/api/contacts`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form)
-      });
+      const res = await fetch(`${API}/api/contacts`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form) });
       setStatus(res.ok ? 'success' : 'error');
       if (res.ok) setForm({ fullName: '', email: '', phone: '', subject: '', message: '' });
-    } catch {
-      setStatus('error');
-    }
+    } catch { setStatus('error'); }
     setLoading(false);
   };
-
+  const cards = [
+    { icon: Phone, title: t.phone, text: CONTACT.phone, href: `tel:${CONTACT.phoneTel}`, ltr: true },
+    { icon: Mail, title: t.email, text: CONTACT.email, href: `mailto:${CONTACT.email}`, ltr: true },
+    { icon: MessageCircle, title: u.whatsappChat, text: CONTACT.phone, href: CONTACT.whatsapp, ltr: true },
+    { icon: MapPin, title: t.address, text: u.addressValue },
+    { icon: Clock, title: '', text: u.workHours },
+  ];
   return (
-    <div className="section-padding">
-      <div className="max-w-6xl mx-auto">
-        <div className="text-center mb-12">
-          <h1 className="text-3xl lg:text-4xl font-bold mb-4 dark:text-white">{t.title}</h1>
-          <p className="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">{t.subtitle}</p>
-        </div>
-
-        <div className="grid lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-1 space-y-6">
-            <div className="card">
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary shrink-0"><Phone size={22} /></div>
-                <div><h3 className="font-bold dark:text-white mb-1">{t.phone}</h3><p className="text-gray-600 dark:text-gray-400 text-sm ltr">+98 21 1234 5678</p></div>
-              </div>
-            </div>
-            <div className="card">
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary shrink-0"><Mail size={22} /></div>
-                <div><h3 className="font-bold dark:text-white mb-1">{t.email}</h3><p className="text-gray-600 dark:text-gray-400 text-sm ltr">info@company.com</p></div>
-              </div>
-            </div>
-            <div className="card">
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary shrink-0"><MapPin size={22} /></div>
-                <div><h3 className="font-bold dark:text-white mb-1">{t.address}</h3><p className="text-gray-600 dark:text-gray-400 text-sm">{t.addressValue}</p></div>
-              </div>
-            </div>
+    <div>
+      <PageHero image={slot('pageContact')} title={t.title} subtitle={t.subtitle} />
+      <section className="surface py-12 sm:py-20">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-3 gap-8">
+          <div className="space-y-4">
+            <h2 className="text-xl font-black text-brown-700 dark:text-gold-300">{u.contactCardsTitle}</h2>
+            {cards.map((c, i) => (
+              <a key={i} href={c.href} target={c.href?.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer" className="photo-card flex items-center gap-4 p-4 bg-white dark:bg-navy-light">
+                <span className="w-12 h-12 rounded-xl bg-gold-gradient text-navy flex items-center justify-center shrink-0"><c.icon size={22} /></span>
+                <span className="min-w-0">{c.title && <span className="block font-black text-brown-700 dark:text-gold-300 text-sm">{c.title}</span>}<span dir={c.ltr ? 'ltr' : undefined} className="block text-sm text-brown-600 dark:text-silver-300 break-all">{c.text}</span></span>
+              </a>
+            ))}
           </div>
-
-          <div className="lg:col-span-2">
-            <div className="card">
-              <h2 className="text-xl font-bold mb-6 dark:text-white">{t.formTitle}</h2>
-              {status === 'success' && (
-                <div className="mb-6 p-4 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 rounded-lg flex items-center gap-2"><CheckCircle size={20} /><span>{t.successMessage}</span></div>
-              )}
-              {status === 'error' && (
-                <div className="mb-6 p-4 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 rounded-lg flex items-center gap-2"><AlertCircle size={20} /><span>{t.errorMessage}</span></div>
-              )}
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium mb-1 dark:text-gray-300">{t.fullName} *</label>
-                    <input name="fullName" value={form.fullName} onChange={handleChange} required className="w-full p-3 border rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-white focus:ring-2 focus:ring-primary outline-none" />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium mb-1 dark:text-gray-300">Email *</label>
-                    <input name="email" type="email" value={form.email} onChange={handleChange} required className="w-full p-3 border rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-white ltr focus:ring-2 focus:ring-primary outline-none" />
-                  </div>
-                </div>
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium mb-1 dark:text-gray-300">{t.phone}</label>
-                    <input name="phone" value={form.phone} onChange={handleChange} className="w-full p-3 border rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-white ltr focus:ring-2 focus:ring-primary outline-none" />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium mb-1 dark:text-gray-300">{t.subject}</label>
-                    <input name="subject" value={form.subject} onChange={handleChange} className="w-full p-3 border rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-white focus:ring-2 focus:ring-primary outline-none" />
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-1 dark:text-gray-300">{t.message} *</label>
-                  <textarea name="message" value={form.message} onChange={handleChange} required rows={5} className="w-full p-3 border rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-white focus:ring-2 focus:ring-primary outline-none" />
-                </div>
-                <button type="submit" disabled={loading} className="w-full md:w-auto px-8 py-3 bg-gold-gradient text-navy font-bold rounded-lg font-medium hover:brightness-110 transition disabled:opacity-60 flex items-center justify-center gap-2">
-                  {loading ? <Loader2 size={18} className="animate-spin" /> : <Send size={18} />}{t.send}
-                </button>
-              </form>
-            </div>
+          <div className="lg:col-span-2 rounded-2xl border border-gold-400/25 bg-white/80 dark:bg-navy-light/85 p-6 sm:p-8">
+            <h2 className="text-xl font-black mb-6 text-brown-700 dark:text-gold-300">{t.formTitle}</h2>
+            {status === 'success' && <div className="mb-6 p-4 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 rounded-lg flex items-center gap-2"><CheckCircle size={20} /><span>{t.successMessage}</span></div>}
+            {status === 'error' && <div className="mb-6 p-4 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 rounded-lg flex items-center gap-2"><AlertCircle size={20} /><span>{t.errorMessage}</span></div>}
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="grid md:grid-cols-2 gap-4">
+                <label className="block text-sm font-bold text-brown-700 dark:text-silver-300">{t.fullName} *<input name="fullName" value={form.fullName} onChange={handleChange} required className={`${field} mt-1 font-normal`} /></label>
+                <label className="block text-sm font-bold text-brown-700 dark:text-silver-300">{t.email} *<input name="email" type="email" dir="ltr" value={form.email} onChange={handleChange} required className={`${field} mt-1 font-normal`} /></label>
+              </div>
+              <div className="grid md:grid-cols-2 gap-4">
+                <label className="block text-sm font-bold text-brown-700 dark:text-silver-300">{t.phone}<input name="phone" dir="ltr" value={form.phone} onChange={handleChange} className={`${field} mt-1 font-normal`} /></label>
+                <label className="block text-sm font-bold text-brown-700 dark:text-silver-300">{t.subject}<input name="subject" value={form.subject} onChange={handleChange} className={`${field} mt-1 font-normal`} /></label>
+              </div>
+              <label className="block text-sm font-bold text-brown-700 dark:text-silver-300">{t.message} *<textarea name="message" value={form.message} onChange={handleChange} required rows={5} className={`${field} mt-1 font-normal`} /></label>
+              <button type="submit" disabled={loading} className="btn-shine px-8 py-3 bg-gold-gradient text-navy font-black rounded-lg hover:brightness-110 transition disabled:opacity-60 flex items-center gap-2">{loading ? <Loader2 size={18} className="animate-spin" /> : <Send size={18} />}{t.send}</button>
+            </form>
           </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

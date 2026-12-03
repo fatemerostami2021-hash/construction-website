@@ -1,27 +1,40 @@
-import { testimonialsData } from '@/lib/data/media';
+import { getTranslations } from 'next-intl/server';
 import { Quote } from 'lucide-react';
+import PageHero from '@/components/ui/PageHero';
+import SmartImage from '@/components/ui/SmartImage';
+import Reveal from '@/components/motion/Reveal';
+import { testimonialsFor } from '@/lib/content/site';
+import { ui } from '@/lib/content/ui';
+import { slot } from '@/lib/data/images';
 
-export default function TestimonialsPage({ params: { lang } }) {
+export async function generateMetadata({ params: { lang } }) {
+  const t = await getTranslations({ locale: lang, namespace: 'Nav' });
+  return { title: t('testimonials'), description: ui(lang).testimonialsSub };
+}
+
+export default async function TestimonialsPage({ params: { lang } }) {
+  const t = await getTranslations({ locale: lang, namespace: 'Nav' });
+  const items = testimonialsFor(lang);
+  const avatars = ['vid1', 'tour2', 'anim2', 'vid3', 'tour3', 'anim3'];
   return (
-    <div className="section-padding">
-      <h1 className="text-2xl lg:text-3xl font-bold text-brown-700 dark:text-gold-300 mb-2">
-        {lang === 'fa' ? 'رضایت کارفرمایان' : 'Client Testimonials'}
-      </h1>
-      <p className="text-brown-400 dark:text-silver-500 mb-10">
-        {lang === 'fa' ? 'تجربه واقعی کارفرمایانی که با ما پروژه ساختند' : 'Real experiences from clients who built with us'}
-      </p>
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {testimonialsData.map((t, i) => (
-          <div key={i} className="card">
-            <Quote size={28} className="text-gold-400 mb-4" />
-            <p className="text-brown-600 dark:text-silver-300 text-sm leading-relaxed mb-5">{t.quote}</p>
-            <div>
-              <p className="font-bold text-brown-700 dark:text-gold-300 text-sm">{t.name}</p>
-              <p className="text-xs text-brown-400 dark:text-silver-500">{t.role}</p>
-            </div>
-          </div>
-        ))}
-      </div>
+    <div>
+      <PageHero image={slot('pageTestimonials')} title={t('testimonials')} subtitle={ui(lang).testimonialsSub} />
+      <section className="surface py-12 sm:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {items.map((x, i) => (
+            <Reveal key={x.name} delay={(i % 3) * 100}>
+              <figure className="photo-card h-full p-6 bg-white dark:bg-navy-light flex flex-col">
+                <Quote size={30} className="text-gold-400 mb-3" />
+                <blockquote className="text-brown-600 dark:text-silver-300 leading-8 flex-1">{x.quote}</blockquote>
+                <figcaption className="mt-6 pt-4 border-t border-gold-400/20 flex items-center gap-3">
+                  <span className="relative w-14 h-14 rounded-full overflow-hidden ring-2 ring-gold-400/70 shrink-0"><SmartImage src={slot(avatars[i])} alt="" /></span>
+                  <span><span className="block font-black text-brown-700 dark:text-gold-300">{x.name}</span><span className="block text-xs text-brown-400 dark:text-silver-500">{x.role}</span></span>
+                </figcaption>
+              </figure>
+            </Reveal>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }
