@@ -1,27 +1,35 @@
-// نقشه‌ی عکس‌های سایت. همه‌ی عکس‌ها WebP هستند و با اسکریپت scripts/convert-images.mjs
-// از پوشه‌ی public/uploads/image-video ساخته می‌شوند (site-01.webp ... site-NN.webp).
-// برای عوض‌کردن عکس یک بخش، فقط شماره‌ی آن بخش را در SLOT عوض کنید.
-import gen from './siteImages.generated.json';
+// نقشه‌ی عکس‌های سایت. همه WebP هستند و با  node scripts/convert-images.mjs  ساخته می‌شوند.
+// هر بخش یک «عکس نام‌دار» (فایلی که خودتان نام‌گذاری کرده‌اید) و یک «قاب پشتیبان» (frame-شماره) دارد:
+// اگر فایل نام‌دار توسط اسکریپت ساخته شده باشد همان نمایش داده می‌شود، وگرنه قاب پشتیبان.
+import avail from './available.generated.json';
 
-const COUNT = Math.max(1, gen.count || 25);
-export const siteImg = (n) => `/uploads/site/site-${String(((n - 1) % COUNT) + 1).padStart(2, '0')}.webp`;
+const HAS = new Set(avail.named || []);
+export const HAS_HERO_HOME = HAS.has('hero-home');
+export const AVAILABLE_VIDEOS = avail.videos || [];
 
-// عکس اصلی هیرو صفحه‌ی اول (همان hero-home.png که فرستاده‌اید)
-export const HERO_HOME = '/uploads/site/hero-home.webp';
+const frame = (id) => `/uploads/site/frame-${id}.webp`;
+export const HERO_HOME = HAS_HERO_HOME ? '/uploads/site/hero-home.webp' : frame('4276');
 
-// شماره‌ی عکس برای هر بخش (به ترتیب اسم)
-export const SLOT = {
-  pageAbout: 3, pageProjects: 5, pageBlog: 9, pageContact: 12, pageTestimonials: 7,
-  pageVideos: 14, pageTour: 16, pageAnimations: 20, pageRegister: 22, pageServices: 1,
-  svcDesign: 2, svcConstruction: 4, svcResidential: 6, svcCommercial: 8,
-  svcRenovation: 10, svcSupervision: 11, svcInterior: 13, svcLandscape: 15,
-  process1: 17, process2: 18, process3: 19, process4: 21, process5: 23, process6: 24,
-  article1: 25, article2: 4, article3: 8, article4: 18,
-  aboutStory: 6, aboutVision: 19, showreel: 2,
-  tour1: 5, tour2: 12, tour3: 24, anim1: 9, anim2: 16, anim3: 21,
-  vid1: 3, vid2: 11, vid3: 20,
+// [عکس نام‌دار یا null, قاب پشتیبان]
+const S = {
+  pageAbout: [null, '279'], pageProjects: ['sky-borj', '3090'], pageBlog: [null, '3102'], pageContact: [null, '2757'],
+  pageTestimonials: ['testimonial-client1', '2262'], pageVideos: [null, '1587'], pageTour: ['virtual-tour1', '241'],
+  pageAnimations: ['project-animation1', '7468'], pageRegister: [null, '4276'], pageServices: [null, '5576'],
+  svcDesign: [null, '279'], svcConstruction: ['sky-borj', '2262'], svcResidential: ['residential-buildings', '1807'],
+  svcCommercial: ['comercial-buildings', '4276'], svcRenovation: [null, '4132'], svcSupervision: [null, '2757'],
+  svcInterior: [null, '1481'], svcLandscape: [null, '241'],
+  process1: [null, '0b'], process2: [null, '1825'], process3: [null, '1587'], process4: [null, '5576'], process5: [null, '1481'], process6: [null, '3918'],
+  article1: [null, '2262'], article2: [null, '1587'], article3: [null, '5536'], article4: [null, '4132'],
+  aboutStory: [null, '3102'], aboutVision: [null, '3090'],
+  tour1: ['virtual-tour1', '3090'], tour2: ['virtual-tour2', '4276'], tour3: [null, '1807'],
+  anim1: ['project-animation1', '7468'], anim2: ['project-animation2', '241'], anim3: [null, '3006'],
 };
-export const slot = (name) => siteImg(SLOT[name] || 1);
+export const slot = (name) => {
+  const [named, fb] = S[name] || [null, '4276'];
+  return named && HAS.has(named) ? `/uploads/site/${named}.webp` : frame(fb);
+};
+// گالری صفحه‌ی ویدئوها
+export const GALLERY = ['2262', '1825', '1587', '5576', '1807b', '1481', '4132', '241'].map(frame);
 
 export const SERVICE_IMG = {
   design: 'svcDesign', construction: 'svcConstruction', residential: 'svcResidential',

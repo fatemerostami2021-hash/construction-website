@@ -1,0 +1,27 @@
+{
+  "named": [
+    "comercial-buildings",
+    "hero-home",
+    "project-animation1",
+    "project-animation2",
+    "residential-buildings",
+    "sky-borj",
+    "testimonial-client1",
+    "virtual-tour1",
+    "virtual-tour2"
+  ],
+  "videos": [
+    {
+      "slug": "fior",
+      "poster": true
+    },
+    {
+      "slug": "golf-fields",
+      "poster": true
+    },
+    {
+      "slug": "valia",
+      "poster": true
+    }
+  ]
+}

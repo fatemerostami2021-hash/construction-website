@@ -3,7 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import PageHero from '@/components/ui/PageHero';
 import ArticleCard from '@/components/blog/ArticleCard';
 import Reveal from '@/components/motion/Reveal';
-import { fetchJson, getArticlesForLang } from '@/lib/api-data';
+import { getArticlesForLang } from '@/lib/api-data';
 import { getSampleArticles } from '@/lib/content/articles';
 import { ui } from '@/lib/content/ui';
 import { slot } from '@/lib/data/images';
@@ -18,10 +18,9 @@ export default async function BlogPage({ params: { lang }, searchParams }) {
   const u = ui(lang);
   const q = [searchParams.category && `&category=${encodeURIComponent(searchParams.category)}`, searchParams.page && `&page=${searchParams.page}`].filter(Boolean).join('');
   const { items, sample, totalPages } = await getArticlesForLang(lang, { limit: 9, query: q });
-  const catsRes = await fetchJson('/api/articles?limit=100&published=true', 3600);
   const cats = sample
     ? [...new Set(getSampleArticles(lang).map((a) => a.category))]
-    : [...new Set((catsRes?.data || []).map((x) => x.category).filter(Boolean))];
+    : [...new Set(items.map((x) => x.category).filter(Boolean))];
   const cur = Number(searchParams.page) || 1;
   const href = (k, v) => { const p = new URLSearchParams(searchParams); v ? p.set(k, v) : p.delete(k); if (k !== 'page') p.delete('page'); const s = p.toString(); return `/${lang}/blog${s ? `?${s}` : ''}`; };
   const chip = (a) => `px-4 py-2 rounded-lg text-sm font-bold transition ${a ? 'bg-gold-gradient text-navy shadow-gold-glow' : 'bg-white/70 dark:bg-navy-light/80 text-brown-600 dark:text-silver-300 border border-gold-400/20 hover:border-gold-400'}`;

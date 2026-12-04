@@ -4,12 +4,15 @@ import { slot } from '@/lib/data/images';
 
 export const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
-export async function fetchJson(path, revalidate = 60) {
+// درخواست به بک‌اند با مهلت کوتاه: اگر بک‌اند کند یا خوابیده بود، صفحه منتظر نمی‌ماند و با محتوای پشتیبان باز می‌شود
+export async function fetchJson(path, revalidate = 300) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 2500);
   try {
-    const res = await fetch(`${API}${path}`, { next: { revalidate } });
+    const res = await fetch(`${API}${path}`, { next: { revalidate }, signal: ctrl.signal });
     if (!res.ok) return null;
     return await res.json();
-  } catch { return null; }
+  } catch { return null; } finally { clearTimeout(timer); }
 }
 
 export const normApiArticle = (a) => ({

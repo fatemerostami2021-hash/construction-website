@@ -9,7 +9,6 @@ import Footer from '@/components/common/Footer';
 import FloatingActions from '@/components/common/FloatingActions';
 import SupportChat from '@/components/chat/SupportChat';
 import HtmlDirection from '@/components/common/HtmlDirection';
-import GeoBackground from '@/components/background/GeoBackground';
 import MediaStrip from '@/components/common/MediaStrip';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://construction-website-eosin.vercel.app';
@@ -99,7 +98,6 @@ export default async function LocaleLayout({ children, params: { lang } }) {
     <NextIntlClientProvider locale={lang} messages={messages}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <HtmlDirection />
-      <GeoBackground />
       <div className="page-shell min-h-screen flex flex-col">
         <Header lang={lang} />
         <MediaStrip lang={lang} />

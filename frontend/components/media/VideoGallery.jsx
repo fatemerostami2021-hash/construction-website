@@ -10,9 +10,9 @@ export default function VideoGallery({ items, watchLabel }) {
     <>
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
         {items.map((v) => (
-          <button key={v.id} type="button" onClick={() => setActive(v)} className="photo-card group text-start bg-white dark:bg-navy-light">
+          <button key={v.id || v.mp4} type="button" onClick={() => setActive(v)} className="photo-card group text-start bg-white dark:bg-navy-light">
             <span className="relative block aspect-video bg-navy-dark">
-              <SmartImage src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`} alt="" />
+              <SmartImage src={v.poster || `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`} alt="" />
               <span className="absolute inset-0 bg-black/35 group-hover:bg-black/15 transition" />
               <span className="absolute inset-0 flex items-center justify-center"><span className="w-16 h-16 rounded-full bg-gold-gradient text-navy flex items-center justify-center shadow-gold-glow group-hover:scale-110 transition"><Play size={26} /></span></span>
             </span>
@@ -25,7 +25,9 @@ export default function VideoGallery({ items, watchLabel }) {
           <div className="w-full max-w-4xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex justify-between items-center mb-3 text-white"><p className="font-bold text-sm sm:text-base">{active.title}</p><button type="button" onClick={() => setActive(null)} aria-label="close"><X size={24} /></button></div>
             <div className="aspect-video bg-black rounded-xl overflow-hidden border border-gold-400/50">
-              <iframe className="w-full h-full" src={`https://www.youtube-nocookie.com/embed/${active.id}?autoplay=1&rel=0`} title={active.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+              {active.mp4
+                ? <video className="w-full h-full" src={active.mp4} controls autoPlay playsInline preload="none" />
+                : <iframe className="w-full h-full" src={`https://www.youtube-nocookie.com/embed/${active.id}?autoplay=1&rel=0`} title={active.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />}
             </div>
           </div>
         </div>

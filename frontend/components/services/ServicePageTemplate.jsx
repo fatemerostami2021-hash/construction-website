@@ -3,7 +3,7 @@ import { Phone, Check } from 'lucide-react';
 import PageHero from '@/components/ui/PageHero';
 import SmartImage from '@/components/ui/SmartImage';
 import SectionHead from '@/components/ui/SectionHead';
-import ProcessShowcase from '@/components/process/ProcessShowcase';
+import ProcessSteps from '@/components/process/ProcessSteps';
 import { CONTACT } from '@/lib/contact';
 import { ui } from '@/lib/content/ui';
 import { slot, SERVICE_IMG } from '@/lib/data/images';
@@ -14,11 +14,16 @@ export default function ServicePageTemplate({ data, lang, slug }) {
   return (
     <div>
       <PageHero image={slot(SERVICE_IMG[slug])} eyebrow={subtitle} title={title} subtitle={intro}>
-        <Link href={`/${lang}/contact`} className="btn-shine px-7 py-3 bg-gold-gradient text-navy rounded-lg font-black shadow-gold-glow hover:brightness-110 transition">{u.requestConsultation}</Link>
+        <Link href={`/${lang}/contact`} className="px-7 py-3 bg-gold-gradient text-navy rounded-lg font-black hover:brightness-110 transition">{u.requestConsultation}</Link>
         <Link href={`/${lang}/projects`} className="px-7 py-3 rounded-lg border border-gold-400/70 text-gold-300 font-bold hover:bg-gold-400/15 transition backdrop-blur-sm">{u.viewProjects}</Link>
       </PageHero>
 
-      <ProcessShowcase steps={steps} lang={lang} title={u.howWeWork} subtitle={u.howWeWorkSub} />
+      <section className="surface-alt py-14 sm:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8">
+          <SectionHead title={u.howWeWork} />
+          <ProcessSteps steps={steps} lang={lang} />
+        </div>
+      </section>
 
       <section className="surface py-14 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 grid lg:grid-cols-2 gap-8 lg:gap-14 items-center">

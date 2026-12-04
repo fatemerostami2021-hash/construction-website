@@ -127,7 +127,7 @@ export default function RegisterPage({ params }) {
 
   return (
     <div dir={t.dir} className="relative isolate min-h-[80vh] flex items-center justify-center px-4 py-16">
-      <div className="absolute inset-0 -z-10 overflow-hidden"><SmartImage src={slot('pageRegister')} alt="" className="ken-burns" /><div className="absolute inset-0 bg-black/70" /></div>
+      <div className="absolute inset-0 -z-10 overflow-hidden"><SmartImage src={slot('pageRegister')} alt="" /><div className="absolute inset-0 bg-black/70" /></div>
       <div className="w-full max-w-md bg-white dark:bg-navy-light rounded-2xl shadow-lg border border-brown-100 dark:border-navy-dark p-8">
         <h1 className="text-2xl font-bold text-brown-800 dark:text-cream-100 mb-2">
           {t.title}

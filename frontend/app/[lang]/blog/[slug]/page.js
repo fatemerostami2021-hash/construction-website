@@ -38,7 +38,7 @@ export default async function ArticlePage({ params: { lang, slug } }) {
   return (
     <article className="surface" itemScope itemType="https://schema.org/Article">
       <div className="relative h-[46svh] sm:h-[60svh] bg-navy-dark overflow-hidden">
-        <SmartImage src={image} alt={a.title} priority className="ken-burns" />
+        <SmartImage src={image} alt={a.title} priority sizes="100vw" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/20" />
         <div className="absolute inset-x-0 bottom-0 max-w-4xl mx-auto px-5 pb-8">
           <nav className="text-xs sm:text-sm text-silver-300 mb-3 flex flex-wrap gap-2">

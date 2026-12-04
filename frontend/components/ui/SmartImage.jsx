@@ -7,11 +7,12 @@ import { useEffect, useRef, useState } from 'react';
  * والد باید relative و دارای ارتفاع باشد.
  */
 // عکس‌های /uploads/site سه اندازه دارند: -xs (۲۴۰)، -sm (۶۴۰) و اصلی (۱۶۰۰؛ هیرو ۱۹۲۰). مرورگر فقط اندازه‌ی لازم را می‌گیرد.
-const SITE = /^(\/uploads\/site\/(?:site-\d+|hero-home))\.webp$/;
+const SITE = /^(\/uploads\/site\/[a-z0-9-]+?)\.webp$/;
 function buildSrcSet(src) {
   const m = SITE.exec(src || '');
   if (!m) return undefined;
-  const big = m[1].endsWith('hero-home') ? 1920 : 1600;
+  if (/-(sm|xs)$/.test(m[1])) return undefined;
+  const big = m[1].endsWith('hero-home') ? 1920 : 1200;
   return `${m[1]}-xs.webp 240w, ${m[1]}-sm.webp 640w, ${src} ${big}w`;
 }
 

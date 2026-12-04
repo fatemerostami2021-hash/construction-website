@@ -22,6 +22,12 @@ const D = {
   animationsSub: ['نمای نهایی و محوطه پروژه‌ها را به‌صورت انیمیشن ببینید', 'See the final look and landscape of our projects in animation', 'شاهد الواجهة النهائية ومحيط المشاريع بالرسوم المتحركة', 'Projelerin nihai görünümünü ve çevre düzenini animasyonla görün'],
   articlesSub: ['نکته‌های فنی، راهنمای خرید و ساخت، و تجربه‌های کارگاهی از تیم مهندسی ما', 'Technical notes, buying and building guides, and site experience from our engineers', 'ملاحظات فنية وأدلة للشراء والبناء وخبرات الموقع من مهندسينا', 'Mühendislerimizden teknik notlar, satın alma ve inşaat rehberleri, şantiye deneyimleri'],
 
+  standardsTitle: ['استانداردهایی که طبق آن‌ها کار می‌کنیم', 'Standards we build to', 'المعايير التي نعمل بها', 'Çalıştığımız standartlar'],
+  standardsSub: ['مقررات ملی ساختمان ایران و استاندارد ۲۸۰۰ مبنای طراحی و اجرای پروژه‌های ماست', 'The Iranian National Building Regulations and Standard 2800 are the basis of our design and construction', 'اللائحة الوطنية الإيرانية للبناء والمعيار 2800 أساس تصميمنا وتنفيذنا', 'İran Ulusal Yapı Yönetmeliği ve Standart 2800 tasarım ve uygulamamızın temelidir'],
+  faqTitle: ['پرسش‌های پرتکرار', 'Frequently asked questions', 'أسئلة شائعة', 'Sık sorulan sorular'],
+  ownVideo1: ['گودبرداری و فونداسیون', 'Excavation and foundation', 'الحفر والأساسات', 'Kazı ve temel'],
+  ownVideo2: ['اجرای اسکلت و سقف', 'Frame and slab works', 'تنفيذ الهيكل والسقف', 'İskelet ve döşeme imalatı'],
+  ownVideo3: ['نمای نهایی پروژه', 'Final look of the project', 'المظهر النهائي للمشروع', 'Projenin nihai görünümü'],
   // صفحه اصلی
   mqDesign: ['طراحی', 'Design', 'تصميم', 'Tasarım'],
   mqEngineering: ['مهندسی', 'Engineering', 'هندسة', 'Mühendislik'],

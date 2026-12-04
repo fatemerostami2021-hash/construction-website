@@ -5,8 +5,7 @@
   "scripts": {
     "dev": "concurrently \"next dev -p 3001\" \"npm run browser\"",
     "images": "node scripts/convert-images.mjs",
-    "browser": "wait-on http://localhost:3001 && cmd /c start chrome http://localhost:3001/fa",
-    "build": "next build"
+    "browser": "wait-on http://localhost:3001 && cmd /c start chrome http://localhost:3001/fa"
   },
   "dependencies": {
     "@uiw/react-md-editor": "^4.1.2",

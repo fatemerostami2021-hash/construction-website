@@ -1,77 +1,80 @@
-// تبدیل عکس‌های خام (PNG) به WebP سبک + نام‌گذاری مرتب.
+// تبدیل عکس‌های خام به WebP سبک با نام ثابت.
 //   اجرا:  cd frontend && node scripts/convert-images.mjs
-// ورودی : public/uploads/image-video/*.png   (+ hero-home.png)
-// خروجی : public/uploads/site/site-01.webp ... site-NN.webp ، hero-home.webp ، logo-512.webp
-//         lib/data/siteImages.generated.json (تعداد عکس‌ها)  و  public/uploads/site/_index.jpg (فهرست شماره‌دار)
+// ورودی : public/uploads/image-video/   (عکس‌ها و ویدئوها؛ پوشه‌ی خام در گیت نمی‌رود)
+// خروجی : public/uploads/site/frame-<شماره>.webp  (از videoframe_<شماره>.png ؛ «(1)» → پسوند b ، «(2)» → c)
+//         public/uploads/site/<نام>.webp برای فایل‌های نام‌دار: hero-home, comercial-buildings, residential-buildings,
+//         sky-borj, virtual-tour1, virtual-tour2, project-animation1, project-animation2, testimonial-client1
+//         public/uploads/videos/*.mp4  (فشرده با ffmpeg اگر نصب باشد)
+//         lib/data/available.generated.json  (سایت از روی همین فهرست می‌فهمد کدام فایل‌ها هستند)
+// هر سه اندازه ساخته می‌شود: اصلی، -sm (۶۴۰) و -xs (۲۴۰) تا موبایل عکس سنگین نگیرد.
 import fs from 'node:fs';
 import path from 'node:path';
-import crypto from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import sharp from 'sharp';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const SRC = path.join(root, 'public/uploads/image-video');
 const OUT = path.join(root, 'public/uploads/site');
+const VID = path.join(root, 'public/uploads/videos');
 fs.mkdirSync(OUT, { recursive: true });
+fs.mkdirSync(VID, { recursive: true });
 
-const num = (f) => Number((f.match(/(\d+)/) || [0, 0])[1]);
-const files = fs.readdirSync(SRC).filter((f) => /\.(png|jpe?g|webp)$/i.test(f) && !/^hero-home/i.test(f))
-  .sort((a, b) => num(a) - num(b) || a.localeCompare(b));
+const NAMED = ['hero-home', 'comercial-buildings', 'residential-buildings', 'sky-borj', 'virtual-tour1', 'virtual-tour2', 'project-animation1', 'project-animation2', 'testimonial-client1'];
+// قاب‌هایی که واترمارک یا نوشته‌ی روی تصویر دارند: بخش پایین حذف می‌شود (نسبت ارتفاعِ نگه‌داشته‌شده)
+const KEEP_TOP = { '7468': 0.94, '1825': 0.96, '3006': 0.7, '5536': 0.96, '5576': 0.96 };
 
-const seen = new Map();
-const unique = [];
+async function variants(input, base, bigWidth, keepTop = 1) {
+  const meta = await sharp(input).rotate().metadata();
+  const top = () => {
+    const s = sharp(input).rotate();
+    return keepTop < 1 ? s.extract({ left: 0, top: 0, width: meta.width, height: Math.round(meta.height * keepTop) }) : s;
+  };
+  await top().resize({ width: bigWidth, withoutEnlargement: true }).webp({ quality: 74, effort: 5 }).toFile(`${base}.webp`);
+  await top().resize({ width: 640, withoutEnlargement: true }).webp({ quality: 70, effort: 5 }).toFile(`${base}-sm.webp`);
+  await top().resize({ width: 240, withoutEnlargement: true }).webp({ quality: 65, effort: 5 }).toFile(`${base}-xs.webp`);
+}
+
+const files = fs.readdirSync(SRC);
+const named = [];
+const frames = [];
 for (const f of files) {
-  const hash = crypto.createHash('md5').update(fs.readFileSync(path.join(SRC, f))).digest('hex');
-  if (seen.has(hash)) { console.log(`تکراری رد شد: ${f}  (مثل ${seen.get(hash)})`); continue; }
-  seen.set(hash, f); unique.push(f);
-}
-
-// سه اندازه: اصلی (کیفیت ۷۲)، -sm (۶۴۰px) و -xs (۲۴۰px) تا موبایل عکس بزرگ دانلود نکند
-async function variants(input, base, bigWidth) {
-  const img = () => sharp(input).rotate();
-  await img().resize({ width: bigWidth, withoutEnlargement: true }).webp({ quality: 72, effort: 5 }).toFile(`${base}.webp`);
-  await img().resize({ width: 640, withoutEnlargement: true }).webp({ quality: 70, effort: 5 }).toFile(`${base}-sm.webp`);
-  await img().resize({ width: 240, withoutEnlargement: true }).webp({ quality: 65, effort: 5 }).toFile(`${base}-xs.webp`);
-}
-const pad = (n) => String(n).padStart(2, '0');
-const tiles = [];
-let i = 0;
-for (const f of unique) {
-  i += 1;
-  const out = path.join(OUT, `site-${pad(i)}.webp`);
-  await variants(path.join(SRC, f), path.join(OUT, `site-${pad(i)}`), 1600);
-  const kb = Math.round(fs.statSync(out).size / 1024);
-  console.log(`site-${pad(i)}.webp  ←  ${f}  (${kb} KB؛ + نسخه‌های -sm و -xs)`);
-  tiles.push({ n: i, buf: await sharp(out).resize(260, 170, { fit: 'cover' }).toBuffer() });
-}
-
-const hero = ['hero-home.png', 'hero-home.jpg', 'hero-home.webp'].map((n) => path.join(SRC, n)).find(fs.existsSync);
-if (hero) {
-  await variants(hero, path.join(OUT, 'hero-home'), 1920);
-  console.log('hero-home.webp (+ -sm و -xs) ساخته شد');
-} else console.warn('⚠ hero-home.png پیدا نشد (باید در public/uploads/image-video باشد)');
-
-const logo = path.join(root, 'public/uploads/logo.png');
-if (fs.existsSync(logo)) {
-  await sharp(logo).resize(512, 512, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).webp({ quality: 90 }).toFile(path.join(OUT, 'logo-512.webp'));
-  await sharp(logo).resize(512, 512, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).png({ compressionLevel: 9 }).toFile(path.join(root, 'public/uploads/logo-512.png'));
-  await sharp(logo).resize(192, 192, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).png({ compressionLevel: 9 }).toFile(path.join(root, 'public/uploads/icon-192.png'));
-  console.log('logo-512.png / icon-192.png / logo-512.webp ساخته شد');
-}
-
-// فهرست شماره‌دار برای انتخاب عکس هر بخش
-if (tiles.length) {
-  const cols = 5, w = 260, h = 170;
-  const rows = Math.ceil(tiles.length / cols);
-  const comps = [];
-  for (const [k, t] of tiles.entries()) {
-    const x = (k % cols) * w, y = Math.floor(k / cols) * h;
-    comps.push({ input: t.buf, left: x, top: y });
-    const svg = `<svg width="64" height="40" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="40" rx="6" fill="#000" fill-opacity=".75"/><text x="32" y="29" font-size="24" font-weight="700" fill="#F6DE8D" text-anchor="middle" font-family="Arial">${pad(t.n)}</text></svg>`;
-    comps.push({ input: Buffer.from(svg), left: x + 6, top: y + 6 });
+  const ext = path.extname(f).toLowerCase();
+  const stem = path.basename(f, path.extname(f));
+  if (!['.png', '.jpg', '.jpeg', '.webp', '.avif'].includes(ext)) continue;
+  const m = stem.match(/^videoframe_(\d+)(?: \((\d+)\))?$/i);
+  if (m) {
+    const suffix = m[2] ? ({ 1: 'b', 2: 'c' }[m[2]] || `x${m[2]}`) : '';
+    const id = `${m[1]}${suffix}`;
+    await variants(path.join(SRC, f), path.join(OUT, `frame-${id}`), 1200, KEEP_TOP[m[1]] && !suffix ? KEEP_TOP[m[1]] : KEEP_TOP[m[1]] || 1);
+    frames.push(id);
+    console.log(`frame-${id}.webp  ←  ${f}`);
+  } else if (NAMED.includes(stem.toLowerCase())) {
+    await variants(path.join(SRC, f), path.join(OUT, stem.toLowerCase()), stem.toLowerCase() === 'hero-home' ? 1920 : 1400);
+    named.push(stem.toLowerCase());
+    console.log(`${stem.toLowerCase()}.webp  ←  ${f}`);
+  } else {
+    console.log(`(رد شد: ${f} — اسمش در فهرست نیست)`);
   }
-  await sharp({ create: { width: cols * w, height: rows * h, channels: 3, background: '#111' } }).composite(comps).jpeg({ quality: 80 }).toFile(path.join(OUT, '_index.jpg'));
-  console.log('فهرست شماره‌دار: public/uploads/site/_index.jpg');
 }
 
-fs.writeFileSync(path.join(root, 'lib/data/siteImages.generated.json'), JSON.stringify({ count: Math.max(unique.length, 1) }, null, 2));
-console.log(`\nتمام شد: ${unique.length} عکس یکتا → WebP`);
+// ویدئوها
+let hasFfmpeg = false;
+try { execFileSync('ffmpeg', ['-version'], { stdio: 'ignore' }); hasFfmpeg = true; } catch { /* ffmpeg نیست */ }
+const videos = [];
+for (const f of files.filter((x) => x.toLowerCase().endsWith('.mp4'))) {
+  const slug = path.basename(f, '.mp4').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-[0-9a-f]{8,12}$/, '').replace(/^-|-$/g, '') || 'video';
+  const out = path.join(VID, `${slug}.mp4`);
+  if (hasFfmpeg) {
+    execFileSync('ffmpeg', ['-y', '-i', path.join(SRC, f), '-vf', 'scale=-2:720', '-c:v', 'libx264', '-crf', '28', '-preset', 'veryfast', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '96k', out], { stdio: 'ignore' });
+    execFileSync('ffmpeg', ['-y', '-ss', '1', '-i', path.join(SRC, f), '-frames:v', '1', '-vf', 'scale=960:-2', path.join(VID, `${slug}.jpg`)], { stdio: 'ignore' });
+  } else {
+    fs.copyFileSync(path.join(SRC, f), out);
+  }
+  const mb = (fs.statSync(out).size / 1048576).toFixed(1);
+  console.log(`video ${slug}.mp4  ${mb} MB${hasFfmpeg ? '' : '  (ffmpeg نصب نیست؛ فشرده نشد)'}`);
+  if (Number(mb) > 25) console.warn(`  ⚠ ${slug}.mp4 بزرگ است؛ برای سرعت بهتر است زیر ۲۵ مگابایت باشد`);
+  videos.push({ slug, poster: hasFfmpeg });
+}
+
+fs.writeFileSync(path.join(root, 'lib/data/available.generated.json'), JSON.stringify({ named, videos }, null, 2));
+console.log(`\nتمام شد: ${frames.length} قاب، ${named.length} عکس نام‌دار، ${videos.length} ویدئو`);

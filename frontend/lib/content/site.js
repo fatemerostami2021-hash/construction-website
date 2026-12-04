@@ -53,3 +53,28 @@ export const testimonialsFor = (lang) => TESTI.map((t) => ({ name: L(t.name, lan
 
 // ویدئوهای یوتیوب (فقط شناسه). با کلیک بارگذاری می‌شوند تا صفحه سنگین نشود.
 export const YOUTUBE = ['72VODRWclkk', 'DYMYjzbbt18', 'XMWBCHwDRAw'];
+
+// ─── استانداردها و پرسش‌های پرتکرار (محتوای واقعی حوزه‌ی ساخت‌وساز) ───
+const N = (fa, en, ar, tr) => ({ fa, en, ar, tr });
+const STANDARDS = [
+  [N('استاندارد ۲۸۰۰', 'Standard 2800', 'المعيار 2800', 'Standart 2800'), N('آیین‌نامه طراحی ساختمان‌ها در برابر زلزله', 'Seismic design code for buildings', 'مدونة تصميم المباني ضد الزلازل', 'Binaların depreme dayanıklı tasarım yönetmeliği')],
+  [N('مبحث ۶', 'Topic 6', 'المبحث 6', 'Bölüm 6'), N('بارهای وارد بر ساختمان', 'Loads on buildings', 'الأحمال الواقعة على المباني', 'Yapılara etkiyen yükler')],
+  [N('مبحث ۷', 'Topic 7', 'المبحث 7', 'Bölüm 7'), N('پی و پی‌سازی', 'Foundations', 'الأساسات', 'Temeller ve temel inşaatı')],
+  [N('مبحث ۹', 'Topic 9', 'المبحث 9', 'Bölüm 9'), N('طرح و اجرای ساختمان‌های بتن‌آرمه', 'Design and construction of reinforced concrete buildings', 'تصميم وتنفيذ المباني الخرسانية المسلحة', 'Betonarme yapıların tasarımı ve uygulaması')],
+  [N('مبحث ۱۰', 'Topic 10', 'المبحث 10', 'Bölüm 10'), N('طرح و اجرای ساختمان‌های فولادی', 'Design and construction of steel buildings', 'تصميم وتنفيذ المباني الفولاذية', 'Çelik yapıların tasarımı ve uygulaması')],
+  [N('مبحث ۱۲', 'Topic 12', 'المبحث 12', 'Bölüm 12'), N('ایمنی و حفاظت کار در حین اجرا', 'Safety and occupational protection during construction', 'السلامة والحماية المهنية أثناء التنفيذ', 'Uygulama sırasında iş güvenliği ve korunma')],
+  [N('مبحث ۱۹', 'Topic 19', 'المبحث 19', 'Bölüm 19'), N('صرفه‌جویی در مصرف انرژی', 'Energy conservation', 'ترشيد استهلاك الطاقة', 'Enerji tasarrufu')],
+];
+export const standardsFor = (lang) => STANDARDS.map(([c, t]) => ({ code: c[lang], title: t[lang] }));
+
+const FAQ = [
+  [N('پیش از شروع ساخت به چه مدارکی نیاز دارم؟', 'What do I need before construction starts?', 'ماذا أحتاج قبل بدء البناء؟', 'İnşaat başlamadan önce nelere ihtiyacım var?'),
+   N('سند مالکیت زمین، پروانه‌ی ساختمان از شهرداری، نقشه‌های معماری و سازه‌ی تهیه‌شده توسط مهندسان دارای صلاحیت و در بیشتر پروژه‌ها گزارش مطالعات خاک (ژئوتکنیک).', 'The land title, a building permit from the municipality, architectural and structural drawings prepared by licensed engineers and, for most projects, a soil (geotechnical) report.', 'سند ملكية الأرض ورخصة البناء من البلدية ومخططات معمارية وإنشائية يعدّها مهندسون مرخصون، وفي معظم المشاريع تقرير دراسة التربة (الجيوتقنية).', 'Arsa tapusu, belediyeden yapı ruhsatı, yetkili mühendislerce hazırlanan mimari ve statik projeler ve çoğu projede zemin (jeoteknik) etüt raporu.')],
+  [N('ساخت یک ساختمان چقدر طول می‌کشد؟', 'How long does a building take?', 'كم يستغرق بناء مبنى؟', 'Bir binanın inşası ne kadar sürer?'),
+   N('بسته به متراژ، نوع سازه و فصل اجرا فرق می‌کند. بعد از بررسی فنی، زمان‌بندی مرحله‌به‌مرحله در قرارداد نوشته می‌شود و هفتگی با پیشرفت واقعی مقایسه می‌شود.', 'It depends on floor area, structure type and season. After a technical review, a stage-by-stage schedule is written into the contract and compared with real progress every week.', 'يختلف حسب المساحة ونوع الهيكل وفصل التنفيذ. بعد المراجعة الفنية يُكتب جدول زمني لكل مرحلة في العقد ويُقارن أسبوعياً بالتقدم الفعلي.', 'Alana, taşıyıcı sisteme ve mevsime göre değişir. Teknik incelemeden sonra aşama aşama takvim sözleşmeye yazılır ve her hafta gerçek ilerlemeyle karşılaştırılır.')],
+  [N('نظارت بر ساخت چگونه انجام می‌شود؟', 'How is construction supervised?', 'كيف يتم الإشراف على البناء؟', 'İnşaat denetimi nasıl yapılır?'),
+   N('مهندس ناظر در مراحل کلیدی (پی، آرماتوربندی، بتن‌ریزی، اسکلت) بازدید می‌کند، مصالح را با مشخصات فنی تطبیق می‌دهد و گزارش مکتوب می‌دهد.', 'The supervising engineer inspects the key stages (foundation, rebar, concrete pour, frame), checks materials against specifications and issues written reports.', 'يزور المهندس المشرف المراحل الرئيسية (الأساسات، التسليح، صب الخرسانة، الهيكل) ويطابق المواد مع المواصفات ويقدّم تقارير مكتوبة.', 'Denetçi mühendis kilit aşamaları (temel, donatı, beton dökümü, iskelet) kontrol eder, malzemeyi şartnameyle karşılaştırır ve yazılı rapor verir.')],
+  [N('بازسازی بهتر است یا ساخت دوباره؟', 'Is renovation better than rebuilding?', 'هل الترميم أفضل من إعادة البناء؟', 'Yenileme mi, yeniden yapım mı daha iyi?'),
+   N('اول وضعیت سازه ارزیابی می‌شود. اگر اسکلت سالم یا قابل مقاوم‌سازی باشد، بازسازی معمولاً ارزان‌تر و سریع‌تر است. مقاله‌ی «بازسازی کنیم یا از نو بسازیم؟» را ببینید.', 'The structure is assessed first. If the frame is sound or can be retrofitted, renovation is usually cheaper and faster. See our article “Renovate or rebuild?”.', 'يُقيَّم الهيكل أولاً. إن كان سليماً أو قابلاً للتدعيم فالترميم أرخص وأسرع عادةً. اطّلع على مقال «نرمم أم نبني من جديد؟».', 'Önce yapı değerlendirilir. İskelet sağlamsa veya güçlendirilebiliyorsa yenileme genellikle daha ucuz ve hızlıdır. “Yenileyelim mi, yeniden mi yapalım?” makalemize bakın.')],
+];
+export const faqFor = (lang) => FAQ.map(([q, a]) => ({ q: q[lang], a: a[lang] }));
