@@ -1,12 +1,13 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import PageHero from '@/components/ui/PageHero';
+import HeroSlider from '@/components/ui/HeroSlider';
+import { isRtl } from '@/lib/content/i18n-helper';
 import ArticleCard from '@/components/blog/ArticleCard';
 import Reveal from '@/components/motion/Reveal';
 import { getArticlesForLang } from '@/lib/api-data';
 import { getSampleArticles } from '@/lib/content/articles';
 import { ui } from '@/lib/content/ui';
-import { slot } from '@/lib/data/images';
+import { slot, isWide } from '@/lib/data/images';
 
 export async function generateMetadata({ params: { lang } }) {
   const t = await getTranslations({ locale: lang, namespace: 'Blog' });
@@ -26,10 +27,14 @@ export default async function BlogPage({ params: { lang }, searchParams }) {
   const chip = (a) => `px-4 py-2 rounded-lg text-sm font-bold transition ${a ? 'bg-gold-gradient text-navy shadow-gold-glow' : 'bg-white/70 dark:bg-navy-light/80 text-brown-600 dark:text-silver-300 border border-gold-400/20 hover:border-gold-400'}`;
   const shown = sample && searchParams.category ? items.filter((a) => a.category === searchParams.category) : items;
 
+  const slides = [
+    { image: slot('pageArticles'), wide: true, bare: slot('pageArticles').includes('articles-hero'), eyebrow: t('title'), title: t('title'), text: u.articlesSub, cta: { label: u.learnMore, href: '#articles' } },
+    ...items.slice(0, 3).map((a) => ({ image: a.image, wide: isWide(a.image), eyebrow: a.category, title: a.title, text: a.excerpt, cta: { label: u.readArticle, href: `/${lang}/blog/${a.slug}` } })),
+  ];
   return (
     <div>
-      <PageHero image={slot('pageBlog')} title={t('title')} subtitle={u.articlesSub} />
-      <section className="surface py-12 sm:py-16">
+      <HeroSlider slides={slides} rtl={isRtl(lang)} prevLabel={u.prevSlide} nextLabel={u.nextSlide} />
+      <section id="articles" className="surface py-12 sm:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           {cats.length > 0 && (
             <div className="flex flex-wrap gap-2 items-center mb-10">

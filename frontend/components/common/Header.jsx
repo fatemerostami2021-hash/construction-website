@@ -144,32 +144,6 @@ export default function Header() {
           </div>
         </div>
 
-        {/* زبان */}
-        <div className="px-5 pt-6">
-          <p className="menu-item text-xs font-bold text-gold-400 mb-2" style={{ '--i': 14 }}>{u.language}</p>
-          <div className="menu-item grid grid-cols-4 gap-2" style={{ '--i': 15 }}>
-            {LANGS.map((l) => (
-              <Link key={l.code} href={langHref(l.code)} onClick={() => setOpen(false)} hrefLang={l.code} lang={l.code}
-                className={`flex flex-col items-center justify-center py-2.5 rounded-xl border text-center transition ${l.code === locale ? 'border-gold-400 bg-gold-400/20 text-gold-300 shadow-gold-glow' : 'border-gold-400/25 text-silver-300 hover:border-gold-400/70'}`}>
-                <span className="text-[11px] font-black opacity-70">{l.short}</span>
-                <span className="text-[13px] font-bold">{l.label}</span>
-              </Link>
-            ))}
-          </div>
-        </div>
-
-        {/* تم */}
-        <div className="px-5 pt-5">
-          <p className="menu-item text-xs font-bold text-gold-400 mb-2" style={{ '--i': 16 }}>{u.theme}</p>
-          <button type="button" onClick={() => setTheme(dark ? 'light' : 'dark')} style={{ '--i': 17 }}
-            className="menu-item w-full flex items-center justify-between px-4 py-3 rounded-xl border border-gold-400/30 hover:border-gold-400/80 transition" aria-pressed={dark}>
-            <span className="flex items-center gap-2 font-bold">{dark ? <Moon size={18} className="text-gold-300" /> : <Sun size={18} className="text-gold-300" />}{dark ? u.themeDark : u.themeLight}</span>
-            <span className={`relative w-12 h-6 rounded-full transition-colors ${dark ? 'bg-gold-500/70' : 'bg-silver-500/50'}`}>
-              <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${dark ? 'start-[26px]' : 'start-0.5'}`} />
-            </span>
-          </button>
-        </div>
-
         {/* تماس */}
         <div className="px-5 pt-6 pb-8 mt-auto">
           <div className="grid gap-2">

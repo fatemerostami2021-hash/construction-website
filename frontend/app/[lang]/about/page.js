@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import PageHero from '@/components/ui/PageHero';
+import HeroSlider from '@/components/ui/HeroSlider';
+import { isRtl } from '@/lib/content/i18n-helper';
 import SmartImage from '@/components/ui/SmartImage';
 import SectionHead from '@/components/ui/SectionHead';
 import { Standards, Faq } from '@/components/ui/Facts';
@@ -8,7 +9,7 @@ import ProcessSteps from '@/components/process/ProcessSteps';
 import { aboutText, standardsFor, faqFor } from '@/lib/content/site';
 import { servicesData, serviceSlugs } from '@/lib/data/services';
 import { ui } from '@/lib/content/ui';
-import { slot, SERVICE_IMG } from '@/lib/data/images';
+import { slot, isWide, SERVICE_IMG, HERO_HOME, HAS_HERO_HOME, frameImg } from '@/lib/data/images';
 
 export async function generateMetadata({ params: { lang } }) {
   const t = await getTranslations({ locale: lang, namespace: 'Nav' });
@@ -19,11 +20,18 @@ export default async function AboutPage({ params: { lang } }) {
   const t = await getTranslations({ locale: lang, namespace: 'Nav' });
   const a = aboutText(lang);
   const u = ui(lang);
+  const mk = (image, o) => ({ image, wide: isWide(image), ...o });
+  const slides = [
+    mk(HAS_HERO_HOME ? HERO_HOME : slot('pageAbout'), { eyebrow: t('brandName'), title: t('about'), text: u.aboutSub, cta: { label: a.storyTitle, href: '#story' }, cta2: { label: u.requestConsultation, href: `/${lang}/contact` } }),
+    mk(slot('pageAbout'), { eyebrow: a.missionTitle, title: a.mission, text: a.vision, cta: { label: u.faqTitle, href: '#faq' } }),
+    mk(slot('aboutStory'), { eyebrow: u.standardsTitle, title: u.standardsTitle, text: u.standardsSub, cta: { label: u.learnMore, href: '#standards' } }),
+    mk(slot('svcCommercial'), { eyebrow: t('services'), title: u.svcSectionTitle, text: u.svcSectionSub, cta: { label: u.allServices, href: `/${lang}/services/design` } }),
+  ];
   return (
     <div>
-      <PageHero image={slot('pageAbout')} eyebrow={t('brandName')} title={t('about')} subtitle={u.aboutSub} />
+      <HeroSlider slides={slides} rtl={isRtl(lang)} prevLabel={u.prevSlide} nextLabel={u.nextSlide} />
 
-      <section className="surface py-14 sm:py-20">
+      <section id="story" className="surface py-14 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
           <div>
             <SectionHead title={a.storyTitle} />
@@ -69,14 +77,14 @@ export default async function AboutPage({ params: { lang } }) {
         </div>
       </section>
 
-      <section className="surface py-14 sm:py-20">
+      <section id="standards" className="surface py-14 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-8">
           <SectionHead title={u.standardsTitle} sub={u.standardsSub} />
           <Standards items={standardsFor(lang)} />
         </div>
       </section>
 
-      <section className="surface-alt py-14 sm:py-20">
+      <section id="faq" className="surface-alt py-14 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-8">
           <SectionHead title={u.faqTitle} />
           <Faq items={faqFor(lang)} />

@@ -1,5 +1,5 @@
 import SmartImage from '@/components/ui/SmartImage';
-import { slot } from '@/lib/data/images';
+import { slot, isCutout } from '@/lib/data/images';
 import { ui } from '@/lib/content/ui';
 import { toLocalDigits } from '@/lib/gsapClient';
 
@@ -12,8 +12,8 @@ export default function ProcessSteps({ steps, lang }) {
     <ol className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
       {steps.map((s, i) => (
         <li key={i} className="rounded-2xl overflow-hidden border border-gold-400/25 bg-white dark:bg-navy-light flex flex-col">
-          <div className="relative h-48 bg-navy-dark">
-            <SmartImage src={slot(SLOTS[i % SLOTS.length])} alt="" sizes="(max-width: 768px) 100vw, 33vw" />
+          <div className={`relative h-48 ${isCutout(slot(SLOTS[i % SLOTS.length])) ? 'bg-white' : 'bg-navy-dark'}`}>
+            <SmartImage src={slot(SLOTS[i % SLOTS.length])} alt="" fit={isCutout(slot(SLOTS[i % SLOTS.length])) ? 'contain' : 'cover'} sizes="(max-width: 768px) 100vw, 33vw" />
             <span className="absolute top-3 start-3 px-3 py-1 rounded-full bg-gold-gradient text-navy text-sm font-black">{u.stepWord} {toLocalDigits(i + 1, lang)}</span>
           </div>
           <div className="p-5">

@@ -3,10 +3,11 @@ const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 import { useState } from 'react';
 import { useParams } from 'next/navigation';
 import { Mail, Phone, MapPin, Send, Loader2, CheckCircle, AlertCircle, MessageCircle, Clock } from 'lucide-react';
-import PageHero from '@/components/ui/PageHero';
+import HeroSlider from '@/components/ui/HeroSlider';
+import { isRtl } from '@/lib/content/i18n-helper';
 import { CONTACT } from '@/lib/contact';
 import { ui } from '@/lib/content/ui';
-import { slot } from '@/lib/data/images';
+import { slot, isWide } from '@/lib/data/images';
 
 const TRANSLATIONS = {
   fa: {
@@ -101,9 +102,14 @@ export default function ContactPage() {
     { icon: MapPin, title: t.address, text: u.addressValue },
     { icon: Clock, title: '', text: u.workHours },
   ];
+  const slides = [
+    { image: slot('pageContact'), wide: isWide(slot('pageContact')), eyebrow: t.title, title: u.callUs, text: `${CONTACT.phone} — ${t.subtitle}`, cta: { label: CONTACT.phone, href: `tel:${CONTACT.phoneTel}` }, cta2: { label: t.formTitle, href: '#contact-form' } },
+    { image: slot('pageAbout'), wide: isWide(slot('pageAbout')), eyebrow: t.title, title: u.whatsappChat, text: CONTACT.phone, cta: { label: u.whatsappChat, href: CONTACT.whatsapp, external: true } },
+    { image: slot('svcCommercial'), wide: isWide(slot('svcCommercial')), eyebrow: t.title, title: u.addressValue, text: u.workHours, cta: { label: CONTACT.email, href: `mailto:${CONTACT.email}` } },
+  ];
   return (
     <div>
-      <PageHero image={slot('pageContact')} title={t.title} subtitle={t.subtitle} />
+      <HeroSlider slides={slides} rtl={isRtl(lang)} prevLabel={u.prevSlide} nextLabel={u.nextSlide} />
       <section className="surface py-12 sm:py-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-3 gap-8">
           <div className="space-y-4">
@@ -115,7 +121,7 @@ export default function ContactPage() {
               </a>
             ))}
           </div>
-          <div className="lg:col-span-2 rounded-2xl border border-gold-400/25 bg-white/80 dark:bg-navy-light/85 p-6 sm:p-8">
+          <div id="contact-form" className="lg:col-span-2 rounded-2xl border border-gold-400/25 bg-white/80 dark:bg-navy-light/85 p-6 sm:p-8">
             <h2 className="text-xl font-black mb-6 text-brown-700 dark:text-gold-300">{t.formTitle}</h2>
             {status === 'success' && <div className="mb-6 p-4 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 rounded-lg flex items-center gap-2"><CheckCircle size={20} /><span>{t.successMessage}</span></div>}
             {status === 'error' && <div className="mb-6 p-4 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 rounded-lg flex items-center gap-2"><AlertCircle size={20} /><span>{t.errorMessage}</span></div>}

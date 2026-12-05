@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { ArrowLeft, ArrowRight, Phone } from 'lucide-react';
-import PageHero from '@/components/ui/PageHero';
+import HeroSlider from '@/components/ui/HeroSlider';
 import SmartImage from '@/components/ui/SmartImage';
 import SectionHead from '@/components/ui/SectionHead';
 import { Standards, Faq } from '@/components/ui/Facts';
@@ -9,7 +9,7 @@ import ProcessSteps from '@/components/process/ProcessSteps';
 import CountUp from '@/components/motion/CountUp';
 import ArticleCard from '@/components/blog/ArticleCard';
 import { servicesData, serviceSlugs } from '@/lib/data/services';
-import { HERO_HOME, HAS_HERO_HOME, slot, SERVICE_IMG } from '@/lib/data/images';
+import { HERO_HOME, slot, isWide, SERVICE_IMG } from '@/lib/data/images';
 import { ui } from '@/lib/content/ui';
 import { isRtl } from '@/lib/content/i18n-helper';
 import { standardsFor, faqFor } from '@/lib/content/site';
@@ -38,14 +38,17 @@ export default async function HomePage({ params: { lang } }) {
     { value: 100, suffix: lang === 'fa' ? '٪' : '%', label: t('statSatisfaction') },
   ];
   const steps = servicesData.construction[lang].steps;
+  const mk = (image, o) => ({ image, wide: isWide(image), ...o });
+  const slides = [
+    mk(HERO_HOME, { eyebrow: n('brandName'), title: t('heroTitle'), text: t('heroSubtitle'), cta: { label: t('viewProjects'), href: `/${lang}/projects` }, cta2: { label: t('contactUs'), href: `/${lang}/contact` } }),
+    mk(slot('svcResidential'), { eyebrow: u.svcSectionTitle, title: n('servicesResidential'), text: servicesData.residential[lang].intro, cta: { label: u.learnMore, href: `/${lang}/services/residential` } }),
+    mk(slot('svcCommercial'), { eyebrow: u.svcSectionTitle, title: n('servicesCommercial'), text: servicesData.commercial[lang].intro, cta: { label: u.learnMore, href: `/${lang}/services/commercial` } }),
+  ];
   const more = 'mb-10 shrink-0 flex items-center gap-1 text-gold-700 dark:text-gold-400 font-bold text-sm sm:text-base';
 
   return (
     <div>
-      <PageHero portrait={!HAS_HERO_HOME} image={HERO_HOME} eyebrow={n('brandName')} title={t('heroTitle')} subtitle={t('heroSubtitle')}>
-        <Link href={`/${lang}/projects`} className="px-7 sm:px-9 py-3 bg-gold-gradient text-navy rounded-lg font-black text-base sm:text-lg hover:brightness-110 transition">{t('viewProjects')}</Link>
-        <Link href={`/${lang}/contact`} className="px-7 sm:px-9 py-3 border-2 border-gold-400/80 text-gold-300 rounded-lg font-bold text-base sm:text-lg hover:bg-gold-400/15 transition">{t('contactUs')}</Link>
-      </PageHero>
+      <HeroSlider slides={slides} rtl={rtl} prevLabel={u.prevSlide} nextLabel={u.nextSlide} />
 
       <section className="surface-alt py-10 sm:py-14">
         <div className="max-w-7xl mx-auto px-4 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">

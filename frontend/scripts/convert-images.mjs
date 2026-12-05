@@ -19,8 +19,10 @@ const VID = path.join(root, 'public/uploads/videos');
 fs.mkdirSync(OUT, { recursive: true });
 fs.mkdirSync(VID, { recursive: true });
 
-const NAMED = ['hero-home', 'comercial-buildings', 'residential-buildings', 'sky-borj', 'virtual-tour1', 'virtual-tour2', 'project-animation1', 'project-animation2', 'testimonial-client1'];
+const NAMED = ['hero-home', 'comercial-buildings', 'residential-buildings', 'sky-borj', 'virtual-tour1', 'virtual-tour2', 'project-animation1', 'project-animation2', 'testimonial-client1', 'foundation-cutaway', 'skeleton', 'finishing-development', 'delivered', 'articles-hero'];
 // قاب‌هایی که واترمارک یا نوشته‌ی روی تصویر دارند: بخش پایین حذف می‌شود (نسبت ارتفاعِ نگه‌داشته‌شده)
+const KEEP_TOP_NAMED = { 'project-animation1': 0.71, 'project-animation2': 0.89, 'sky-borj': 0.96 };
+const DIMS = {};
 const KEEP_TOP = { '7468': 0.94, '1825': 0.96, '3006': 0.7, '5536': 0.96, '5576': 0.96 };
 
 async function variants(input, base, bigWidth, keepTop = 1) {
@@ -32,6 +34,8 @@ async function variants(input, base, bigWidth, keepTop = 1) {
   await top().resize({ width: bigWidth, withoutEnlargement: true }).webp({ quality: 74, effort: 5 }).toFile(`${base}.webp`);
   await top().resize({ width: 640, withoutEnlargement: true }).webp({ quality: 70, effort: 5 }).toFile(`${base}-sm.webp`);
   await top().resize({ width: 240, withoutEnlargement: true }).webp({ quality: 65, effort: 5 }).toFile(`${base}-xs.webp`);
+  const m2 = await sharp(`${base}.webp`).metadata();
+  DIMS[path.basename(base)] = [m2.width, m2.height];
 }
 
 const files = fs.readdirSync(SRC);
@@ -49,7 +53,7 @@ for (const f of files) {
     frames.push(id);
     console.log(`frame-${id}.webp  ←  ${f}`);
   } else if (NAMED.includes(stem.toLowerCase())) {
-    await variants(path.join(SRC, f), path.join(OUT, stem.toLowerCase()), stem.toLowerCase() === 'hero-home' ? 1920 : 1400);
+    await variants(path.join(SRC, f), path.join(OUT, stem.toLowerCase()), stem.toLowerCase() === 'hero-home' ? 1920 : 1400, KEEP_TOP_NAMED[stem.toLowerCase()] || 1);
     named.push(stem.toLowerCase());
     console.log(`${stem.toLowerCase()}.webp  ←  ${f}`);
   } else {
@@ -76,5 +80,5 @@ for (const f of files.filter((x) => x.toLowerCase().endsWith('.mp4'))) {
   videos.push({ slug, poster: hasFfmpeg });
 }
 
-fs.writeFileSync(path.join(root, 'lib/data/available.generated.json'), JSON.stringify({ named, videos }, null, 2));
+fs.writeFileSync(path.join(root, 'lib/data/available.generated.json'), JSON.stringify({ named, videos, dims: DIMS }, null, 2));
 console.log(`\nتمام شد: ${frames.length} قاب، ${named.length} عکس نام‌دار، ${videos.length} ویدئو`);

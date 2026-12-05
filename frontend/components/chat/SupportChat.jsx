@@ -107,7 +107,7 @@ export default function SupportChat() {
           type="button"
           onClick={() => setOpen(true)}
           aria-label={t.open}
-          className="fixed z-50 bottom-4 right-4 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gold-gradient text-navy shadow-gold-glow flex items-center justify-center hover:scale-110 transition-transform"
+          className="fixed z-50 bottom-20 right-4 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gold-gradient text-navy shadow-gold-glow flex items-center justify-center hover:scale-110 transition-transform"
           style={{ marginBottom: 'env(safe-area-inset-bottom)' }}
         >
           <MessageCircle size={24} />

@@ -6,7 +6,7 @@ import { servicesData, serviceSlugs } from '@/lib/data/services';
 import { CONTACT } from '@/lib/contact';
 import Header from '@/components/common/Header';
 import Footer from '@/components/common/Footer';
-import FloatingActions from '@/components/common/FloatingActions';
+import BottomBar from '@/components/common/BottomBar';
 import SupportChat from '@/components/chat/SupportChat';
 import HtmlDirection from '@/components/common/HtmlDirection';
 import MediaStrip from '@/components/common/MediaStrip';
@@ -101,10 +101,10 @@ export default async function LocaleLayout({ children, params: { lang } }) {
       <div className="page-shell min-h-screen flex flex-col">
         <Header lang={lang} />
         <MediaStrip lang={lang} />
-        <main className="flex-grow">{children}</main>
+        <main className="flex-grow pb-16">{children}</main>
         <Footer lang={lang} />
       </div>
-      <FloatingActions />
+      <BottomBar />
       <SupportChat />
     </NextIntlClientProvider>
   );

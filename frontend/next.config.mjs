@@ -15,7 +15,7 @@ const csp = [
   "img-src 'self' data: blob: https:",
   "media-src 'self' blob: https:",
   "font-src 'self' data:",
-  `connect-src 'self' ${apiOrigin} https://res.cloudinary.com ${isDev ? 'ws: http://localhost:*' : ''}`.trim(),
+  `connect-src 'self' https: ${apiOrigin} ${isDev ? 'ws: http://localhost:*' : ''}`.trim(),
   'frame-src https://www.youtube-nocookie.com https://www.youtube.com',
   "worker-src 'self' blob:",
   "object-src 'none'",

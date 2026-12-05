@@ -1,11 +1,15 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { MapPin, Filter } from 'lucide-react';
-import PageHero from '@/components/ui/PageHero';
+import HeroSlider from '@/components/ui/HeroSlider';
+import SectionHead from '@/components/ui/SectionHead';
+import StageGallery from '@/components/media/StageGallery';
+import { stagesFor } from '@/lib/content/stages';
+import { isRtl } from '@/lib/content/i18n-helper';
 import SmartImage from '@/components/ui/SmartImage';
 import { fetchJson } from '@/lib/api-data';
 import { ui } from '@/lib/content/ui';
-import { slot } from '@/lib/data/images';
+import { slot, isWide, isCutout, STAGE_GALLERY } from '@/lib/data/images';
 
 const STATUS_KEYS = { foundation: 'statusFoundation', skeleton: 'statusSkeleton', finishing: 'statusFinishing', delivered: 'statusDelivered' };
 const TYPE_KEYS = { residential: 'typeResidential', commercial: 'typeCommercial', industrial: 'typeIndustrial' };
@@ -18,6 +22,16 @@ export async function generateMetadata({ params: { lang } }) {
 export default async function ProjectsPage({ params: { lang }, searchParams }) {
   const t = await getTranslations({ locale: lang, namespace: 'Projects' });
   const u = ui(lang);
+  const stages = stagesFor(lang).map((x) => ({ ...x, images: STAGE_GALLERY[x.key]() }));
+  const slides = stages.map((x, idx) => ({
+    image: x.images[0], wide: isWide(x.images[0]), cutout: isCutout(x.images[0]),
+    eyebrow: `${t('title')} · ${idx + 1}/${stages.length}`, title: x.title, text: x.text,
+    cta: { label: u.viewGallery, href: '#stages' }, cta2: { label: u.requestConsultation, href: `/${lang}/contact` },
+  }));
+  const types = [
+    { key: 'typeResidential', img: slot('svcResidential') }, { key: 'typeCommercial', img: slot('svcCommercial') }, { key: 'typeIndustrial', img: slot('process4') },
+  ];
+  const hasFilter = Boolean(searchParams.status || searchParams.type);
   const q = new URLSearchParams({ published: 'true' });
   ['status', 'type', 'page'].forEach((k) => searchParams[k] && q.set(k, searchParams[k]));
   const data = (await fetchJson(`/api/projects?${q.toString()}`)) || {};
@@ -35,7 +49,31 @@ export default async function ProjectsPage({ params: { lang }, searchParams }) {
 
   return (
     <div>
-      <PageHero image={slot('pageProjects')} title={t('title')} subtitle={t('subtitle')} />
+      <HeroSlider slides={slides} rtl={isRtl(lang)} prevLabel={u.prevSlide} nextLabel={u.nextSlide} />
+
+      <section className="surface py-14 sm:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <SectionHead title={u.stagesTitle} sub={u.stagesSub} />
+          <StageGallery stages={stages} checklistLabel={u.checklist} />
+        </div>
+      </section>
+
+      <section className="surface-alt py-14 sm:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <SectionHead title={u.projectTypesTitle} />
+          <div className="grid md:grid-cols-3 gap-5">
+            {types.map((x) => (
+              <Link key={x.key} href={`/${lang}/projects?type=${x.key.replace('type', '').toLowerCase()}`} className="photo-card group block h-64 bg-navy-dark">
+                <SmartImage src={x.img} alt="" sizes="(max-width: 768px) 100vw, 33vw" />
+                <span className="absolute inset-0 bg-gradient-to-t from-black/90 to-transparent" />
+                <span className="absolute inset-x-5 bottom-5 text-2xl font-black text-white">{t(x.key)}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {(projects.length > 0 || hasFilter) && (
       <section className="surface py-12 sm:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="rounded-2xl border border-gold-400/25 bg-white/60 dark:bg-navy-light/70 p-4 mb-10">
@@ -53,10 +91,7 @@ export default async function ProjectsPage({ params: { lang }, searchParams }) {
           </div>
 
           {projects.length === 0 ? (
-            <div className="text-center py-16 text-brown-500 dark:text-silver-400">
-              <div className="relative w-40 h-28 mx-auto mb-4 rounded-xl overflow-hidden"><SmartImage src={slot('pageProjects')} alt="" /></div>
-              <p className="font-bold">{t('noProjects')}</p>
-            </div>
+            <p className="text-center py-10 font-bold text-brown-500 dark:text-silver-400">{t('noProjects')}</p>
           ) : (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
               {projects.map((p) => (
@@ -82,6 +117,7 @@ export default async function ProjectsPage({ params: { lang }, searchParams }) {
           )}
         </div>
       </section>
+      )}
     </div>
   );
 }

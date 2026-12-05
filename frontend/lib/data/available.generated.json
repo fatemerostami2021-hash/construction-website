@@ -1,10 +1,15 @@
 {
   "named": [
+    "foundation-cutaway",
+    "articles-hero",
     "comercial-buildings",
+    "delivered",
+    "finishing-development",
     "hero-home",
     "project-animation1",
     "project-animation2",
     "residential-buildings",
+    "skeleton",
     "sky-borj",
     "testimonial-client1",
     "virtual-tour1",
@@ -23,5 +28,147 @@
       "slug": "valia",
       "poster": true
     }
-  ]
+  ],
+  "dims": {
+    "foundation-cutaway": [
+      1400,
+      933
+    ],
+    "articles-hero": [
+      1280,
+      720
+    ],
+    "comercial-buildings": [
+      1400,
+      525
+    ],
+    "delivered": [
+      1400,
+      933
+    ],
+    "finishing-development": [
+      1229,
+      1280
+    ],
+    "hero-home": [
+      1920,
+      720
+    ],
+    "project-animation1": [
+      540,
+      682
+    ],
+    "project-animation2": [
+      540,
+      854
+    ],
+    "residential-buildings": [
+      1400,
+      788
+    ],
+    "skeleton": [
+      1199,
+      1312
+    ],
+    "sky-borj": [
+      540,
+      922
+    ],
+    "testimonial-client1": [
+      540,
+      960
+    ],
+    "frame-0b": [
+      532,
+      966
+    ],
+    "frame-10125": [
+      540,
+      960
+    ],
+    "frame-1481": [
+      528,
+      944
+    ],
+    "frame-1587": [
+      486,
+      864
+    ],
+    "frame-1807b": [
+      540,
+      960
+    ],
+    "frame-1807": [
+      360,
+      640
+    ],
+    "frame-1825": [
+      550,
+      960
+    ],
+    "frame-2262": [
+      540,
+      960
+    ],
+    "frame-241": [
+      540,
+      960
+    ],
+    "frame-2757": [
+      540,
+      960
+    ],
+    "frame-279": [
+      540,
+      960
+    ],
+    "frame-3006": [
+      364,
+      455
+    ],
+    "frame-3090": [
+      360,
+      640
+    ],
+    "frame-3102": [
+      519,
+      910
+    ],
+    "frame-3918": [
+      234,
+      416
+    ],
+    "frame-4132": [
+      360,
+      640
+    ],
+    "frame-4276": [
+      360,
+      648
+    ],
+    "frame-5536": [
+      234,
+      399
+    ],
+    "frame-5576": [
+      360,
+      614
+    ],
+    "frame-7468": [
+      540,
+      903
+    ],
+    "frame-7929": [
+      540,
+      960
+    ],
+    "virtual-tour1": [
+      1295,
+      860
+    ],
+    "virtual-tour2": [
+      1024,
+      1024
+    ]
+  }
 }
